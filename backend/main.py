@@ -27,12 +27,10 @@ def ambil_semua_lokasi(jenis: str | None = None):
     GET /api/lokasi?jenis=gudang -> hanya fitur dengan jenis tersebut (Minggu 4)
     """
     if jenis:
-        return {
-            "type": "FeatureCollection",
-            "features": [
-                f for f in data["features"] if f["properties"]["jenis"] == jenis
-            ],
-        }
+        fitur = [f for f in data["features"]
+                 if f["properties"]["jenis"] == jenis]
+        return {"type": "FeatureCollection",
+                "features": fitur}
     return data
 
 
