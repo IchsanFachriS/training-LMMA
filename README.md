@@ -40,6 +40,7 @@ Lalu buka **http://localhost:8000**.
 | Method | URL                | Hasil                                  |
 |--------|--------------------|----------------------------------------|
 | GET    | `/api/lokasi`      | 200 + FeatureCollection semua lokasi   |
+| GET    | `/api/lokasi?jenis=gudang` | 200 + FeatureCollection yang difilter (Minggu 4) |
 | GET    | `/api/lokasi/{id}` | 200 + satu Feature, atau 404           |
 | POST   | `/api/lokasi`      | 201 + Feature baru (disimpan di memori) |
 
@@ -50,6 +51,16 @@ Contoh body POST (coba di Thunder Client):
 ```
 
 Data hasil POST hilang saat server dimatikan, karena belum ada database.
+
+## Minggu 4 Sesi 1: query parameter
+
+`GET /api/lokasi` menerima query parameter `jenis` yang opsional:
+
+- `/api/lokasi` -> semua fitur (5)
+- `/api/lokasi?jenis=gudang` -> hanya fitur dengan jenis `gudang`
+- `/api/lokasi/abc` -> 422, karena `{id}` harus angka (path parameter)
+
+Coba semuanya di Swagger: http://localhost:8000/docs
 
 ## Yang bisa diamati
 

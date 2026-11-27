@@ -22,8 +22,17 @@ class LokasiBaru(BaseModel):
 
 
 @app.get("/api/lokasi")
-def ambil_semua_lokasi():
-    """GET /api/lokasi -> 200 + FeatureCollection"""
+def ambil_semua_lokasi(jenis: str | None = None):
+    """GET /api/lokasi -> 200 + FeatureCollection
+    GET /api/lokasi?jenis=gudang -> hanya fitur dengan jenis tersebut (Minggu 4)
+    """
+    if jenis:
+        return {
+            "type": "FeatureCollection",
+            "features": [
+                f for f in data["features"] if f["properties"]["jenis"] == jenis
+            ],
+        }
     return data
 
 
