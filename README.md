@@ -62,6 +62,27 @@ Data hasil POST hilang saat server dimatikan, karena belum ada database.
 
 Coba semuanya di Swagger: http://localhost:8000/docs
 
+## Minggu 4 Sesi 2: PostgreSQL/PostGIS + user `api_user`
+
+`/api/lokasi` kini dibaca dari database, bentuk response tetap FeatureCollection sehingga frontend Minggu 1 tidak berubah.
+POST dinonaktifkan sementara dan kembali di Minggu 5 (butuh hak tulis).
+
+```bash
+# 1. Siapkan DB (sebagai postgres)
+createdb training_lmma
+psql -d training_lmma -f sql/00_setup_minggu4.sql
+psql -d training_lmma -f sql/01_dcl_api_user.sql     # buat api_user, hanya SELECT
+
+# 2. Backend
+cd backend
+pip install -r requirements.txt
+cp .env.example .env        # isi password api_user
+uvicorn main:app --reload
+```
+
+Endpoint: `/api/lokasi`, `/api/lokasi?jenis=gudang`, `/api/lokasi/{id}`, `/api/outlet.geojson`.
+Aplikasi memakai `api_user` (least privilege), bukan `postgres`.
+
 ## Yang bisa diamati
 
 1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.
