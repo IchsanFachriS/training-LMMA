@@ -11,7 +11,7 @@ DATA_FILE = BASE_DIR / "data" / "lokasi.geojson"
 
 data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
-app = FastAPI(title="WebGIS Minggu 1")
+app = FastAPI(title="WebGIS LMMA Indonesia")
 
 
 class LokasiBaru(BaseModel):
