@@ -8,7 +8,7 @@ from db import get_conn
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
-app = FastAPI(title="WebGIS Minggu 4")
+app = FastAPI(title="WebGIS LMMA Indonesia")
 
 
 @app.get("/api/lokasi")
