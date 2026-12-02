@@ -1,0 +1,7 @@
+[
+  { "nama": "Gudang Cimahi",      "jenis": "gudang", "kapasitas": 180, "lng": 107.5420, "lat": -6.8722 },
+  { "nama": "Kantor Cabang Buah Batu", "jenis": "kantor", "kapasitas": 40, "lng": 107.6310, "lat": -6.9460 },
+  { "nama": "Outlet Dago Atas",   "jenis": "outlet", "kapasitas": 25,  "lng": 107.6190, "lat": -6.8590 },
+  { "nama": "Gudang Gedebage",    "jenis": "gudang", "kapasitas": 320, "lng": 107.6930, "lat": -6.9380 },
+  { "nama": "Outlet Pasir Kaliki", "jenis": "outlet", "kapasitas": 18, "lng": 107.5960, "lat": -6.9070 }
+]

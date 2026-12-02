@@ -1,0 +1,7 @@
+[
+  { "nama": "",             "jenis": "gudang", "kapasitas": 10,  "lng": 107.6, "lat": -6.9,  "_alasan": "nama kosong -> 422" },
+  { "nama": "Toko Aneh",    "jenis": "toko",   "kapasitas": 10,  "lng": 107.6, "lat": -6.9,  "_alasan": "jenis tidak dikenal -> 422" },
+  { "nama": "Gudang Minus", "jenis": "gudang", "kapasitas": -5,  "lng": 107.6, "lat": -6.9,  "_alasan": "kapasitas negatif -> 422" },
+  { "nama": "Gudang Laut",  "jenis": "gudang", "kapasitas": 10,  "lng": 107.6, "lat": -96.9, "_alasan": "lat di luar -90..90 -> 422" },
+  { "nama": "Gudang Teks",  "jenis": "gudang", "kapasitas": "banyak", "lng": 107.6, "lat": -6.9, "_alasan": "kapasitas bukan angka -> 422" }
+]

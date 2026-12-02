@@ -17,6 +17,23 @@
     <ul id="daftar"></ul>
     <button id="tombol-404">Coba GET /api/lokasi/999</button>
 
+    <h2>Tambah lokasi (POST)</h2>
+    <form id="form-tambah">
+      <p class="petunjuk">Klik peta untuk mengisi koordinat.</p>
+      <label>Nama <input name="nama" required></label>
+      <label>Jenis
+        <select name="jenis">
+          <option value="gudang">gudang</option>
+          <option value="kantor">kantor</option>
+          <option value="outlet">outlet</option>
+        </select>
+      </label>
+      <label>Kapasitas <input name="kapasitas" type="number" value="0"></label>
+      <label>Lng <input name="lng" type="number" step="any" required></label>
+      <label>Lat <input name="lat" type="number" step="any" required></label>
+      <button type="submit">Kirim POST /api/lokasi</button>
+    </form>
+
     <h2>Request terakhir</h2>
     <div id="request">Belum ada request</div>
 

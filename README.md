@@ -83,6 +83,41 @@ uvicorn main:app --reload
 Endpoint: `/api/lokasi`, `/api/lokasi?jenis=gudang`, `/api/lokasi/{id}`, `/api/outlet.geojson`.
 Aplikasi memakai `api_user` (least privilege), bukan `postgres`.
 
+## Minggu 5 Sesi 1: CRUD lokasi (POST, PUT, DELETE)
+
+### Bagian A: menambah data (POST + INSERT)
+
+`POST /api/lokasi` menyimpan lokasi baru ke database (permanen, tidak hilang saat server mati).
+
+```bash
+# Sebagai postgres di database training_lmma
+psql -d training_lmma -f sql/02_dcl_insert.sql   # GRANT INSERT + hak sequence untuk api_user
+```
+
+Body JSON dicek otomatis oleh Pydantic (class `LokasiIn`): `nama` wajib, `jenis` hanya `kantor|gudang|outlet`,
+`kapasitas` >= 0, `lng` -180..180, `lat` -90..90. Body yang salah menghasilkan **422** sebelum menyentuh database.
+
+| Method | URL | Hasil |
+|--------|-----|-------|
+| POST | `/api/lokasi` | 201 + Feature baru, 422 jika body salah, 500 jika api_user belum diberi hak |
+
+Data latihan: `data/lokasi_baru.json` (5 lokasi valid) dan `data/lokasi_salah.json` (5 body yang harus ditolak 422).
+Frontend: klik peta untuk mengisi koordinat di form, lalu kirim.
+
+### Bagian B: mengubah dan menghapus data (PUT, DELETE)
+
+```bash
+psql -d training_lmma -f sql/03_dcl_update_delete.sql   # GRANT UPDATE, DELETE + tabel latihan kunjungan_demo
+```
+
+| Method | URL | Hasil |
+|--------|-----|-------|
+| PUT | `/api/lokasi/{id}` | 200 + Feature setelah diubah, 404 jika id tidak ada, 422 jika body salah |
+| DELETE | `/api/lokasi/{id}` | 204 tanpa body, 404 jika id tidak ada, 409 jika masih dipakai tabel lain |
+
+Response `GET /api/lokasi` kini menyertakan `kapasitas` di `properties` (dibutuhkan form Ubah, karena PUT mengganti semua field).
+Lokasi dengan `id = 1` sengaja punya data di `kunjungan_demo`, jadi `DELETE /api/lokasi/1` menghasilkan 409.
+
 ## Yang bisa diamati
 
 1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.

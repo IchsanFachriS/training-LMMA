@@ -64,3 +64,14 @@ button {
   font-size: 12px;
   white-space: pre-wrap;
 }
+
+#form-tambah { display: grid; gap: 6px; }
+#form-tambah label { display: grid; gap: 3px; font-size: 13px; }
+#form-tambah input, #form-tambah select {
+  padding: 6px 8px;
+  border: 1px solid #206baa;
+  border-radius: 6px;
+  background: #13263a;
+  color: #e3ece8;
+}
+.petunjuk { margin: 0; font-size: 12px; color: #8a9ba8; }
