@@ -17,6 +17,13 @@
     <ul id="daftar"></ul>
     <button id="tombol-404">Coba GET /api/lokasi/999</button>
 
+    <h2>Cari dalam radius (GET)</h2>
+    <div id="form-radius">
+      <label>Radius (meter) <input id="radius-m" type="number" value="2000" min="1" max="50000"></label>
+      <label class="centang"><input id="mode-radius" type="checkbox"> Mode radius: klik peta untuk mencari</label>
+      <ul id="hasil-radius"></ul>
+    </div>
+
     <h2>Tambah lokasi (POST)</h2>
     <form id="form-tambah">
       <p class="petunjuk">Klik peta untuk mengisi koordinat.</p>

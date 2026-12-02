@@ -110,7 +110,40 @@ async function hapusLokasi(id) {
   if (ok) muatUlangPeta();
 }
 
+// 6. Cari dalam radius: klik peta saat "Mode radius" aktif
+const layerRadius = L.layerGroup().addTo(map);
+const modeRadius = document.getElementById("mode-radius");
+
+async function cariRadius(latlng) {
+  const meter = Number(document.getElementById("radius-m").value);
+  const url = `${API_URL}/terdekat?lng=${latlng.lng.toFixed(5)}&lat=${latlng.lat.toFixed(5)}&radius_m=${meter}`;
+  const { ok, body } = await kirimRequest("GET", url);
+  if (!ok) return;
+
+  layerRadius.clearLayers();
+  L.circle(latlng, { radius: meter, color: "#e09b1a", fillOpacity: 0.08 }).addTo(layerRadius);
+  L.geoJSON(body, {
+    pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 9, color: "#e09b1a", fillOpacity: 0.9 }),
+  }).addTo(layerRadius);
+
+  const daftarHasil = document.getElementById("hasil-radius");
+  daftarHasil.innerHTML = "";
+  if (body.features.length === 0) {
+    daftarHasil.innerHTML = "<li>Tidak ada lokasi dalam radius ini</li>";
+    return;
+  }
+  body.features.forEach((f) => {
+    const li = document.createElement("li");
+    li.textContent = `${f.properties.nama}: ${f.properties.jarak_m} m`;
+    daftarHasil.appendChild(li);
+  });
+}
+
 map.on("click", (e) => {
+  if (modeRadius.checked) {
+    cariRadius(e.latlng);
+    return;
+  }
   form.lng.value = e.latlng.lng.toFixed(5);
   form.lat.value = e.latlng.lat.toFixed(5);
 });

@@ -118,6 +118,30 @@ psql -d training_lmma -f sql/03_dcl_update_delete.sql   # GRANT UPDATE, DELETE +
 Response `GET /api/lokasi` kini menyertakan `kapasitas` di `properties` (dibutuhkan form Ubah, karena PUT mengganti semua field).
 Lokasi dengan `id = 1` sengaja punya data di `kunjungan_demo`, jadi `DELETE /api/lokasi/1` menghasilkan 409.
 
+## Minggu 5 Sesi 2: query spasial radius
+
+`GET /api/lokasi/terdekat?lng=107.6098&lat=-6.9147&radius_m=2000` mengembalikan lokasi dalam radius (meter),
+diurutkan dari yang terdekat, dengan `properties.jarak_m`. Opsional: `&jenis=gudang`.
+
+```bash
+psql -d training_lmma -f sql/04_index_spasial.sql   # index GiST pada geom::geography + uji SQL
+```
+
+| Method | URL | Hasil |
+|--------|-----|-------|
+| GET | `/api/lokasi/terdekat?lng=&lat=&radius_m=` | 200 + FeatureCollection (bisa kosong), 422 jika parameter salah |
+
+Hal penting:
+
+- Fungsi radius ditulis **sebelum** `/api/lokasi/{lokasi_id}`. Kalau sesudahnya, `terdekat` dibaca sebagai id dan hasilnya 422.
+- `ST_DWithin` pada `geography` memakai **meter**. Pada `geometry` SRID 4326 satuannya derajat.
+- Indexnya harus pada ekspresi yang sama dengan query: `GIST ((geom::geography))`.
+- Query radius hanya membaca, jadi `api_user` tidak butuh hak baru.
+
+Data latihan: `data/uji_radius.csv` (7 titik uji beserta hasil yang diharapkan).
+Syarat hasilnya cocok: tabel `lokasi` berisi 4 data awal + 5 data dari `data/lokasi_baru.json`.
+Frontend: centang "Mode radius", lalu klik peta.
+
 ## Yang bisa diamati
 
 1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.

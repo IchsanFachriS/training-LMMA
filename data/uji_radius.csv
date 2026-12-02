@@ -1,0 +1,8 @@
+no,lng,lat,radius_m,jenis,hasil_yang_diharapkan
+1,107.6098,-6.9147,2000,,"Kantor Bandung 0 m; Gudang Timur 1690 m; Outlet Pasir Kaliki 1747 m"
+2,107.6098,-6.9147,500,,"Kantor Bandung 0 m"
+3,107.6098,-6.9147,6000,gudang,"Gudang Timur 1690 m; Gudang Utara 3949 m"
+4,107.6100,-6.9000,5000,,"Gudang Timur 981 m; Kantor Bandung 1626 m; Outlet Pasir Kaliki 1730 m; Gudang Utara 2323 m; Outlet Selatan 4458 m; Outlet Dago Atas 4642 m"
+5,107.5000,-6.8000,1000,,"(kosong): FeatureCollection dengan features []"
+6,107.6098,-6.9147,0,,"422: radius_m harus lebih dari 0"
+7,107.6098,-91,2000,,"422: lat harus -90 sampai 90"

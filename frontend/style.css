@@ -75,3 +75,16 @@ button {
   color: #e3ece8;
 }
 .petunjuk { margin: 0; font-size: 12px; color: #8a9ba8; }
+
+#form-radius { display: grid; gap: 6px; }
+#form-radius label { display: grid; gap: 3px; font-size: 13px; }
+#form-radius input[type=number] {
+  padding: 6px 8px;
+  border: 1px solid #206baa;
+  border-radius: 6px;
+  background: #13263a;
+  color: #e3ece8;
+}
+#form-radius .centang { display: flex; gap: 6px; align-items: center; }
+#hasil-radius { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+#hasil-radius li { padding: 6px 8px; margin-bottom: 4px; background: #13263a; border-radius: 6px; }

@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Literal
 
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -40,6 +40,45 @@ def ambil_semua_lokasi(jenis: str | None = None):
     if jenis:
         sql += " WHERE jenis = %s"
         params.append(jenis)
+    with get_conn() as conn:
+        return conn.execute(sql, params).fetchone()["fc"]
+
+
+@app.get("/api/lokasi/terdekat")
+def lokasi_dalam_radius(
+    lng: float = Query(ge=-180, le=180),
+    lat: float = Query(ge=-90, le=90),
+    radius_m: int = Query(gt=0, le=50000),
+    jenis: str | None = None,
+):
+    """GET /api/lokasi/terdekat?lng=107.61&lat=-6.91&radius_m=2000
+    -> FeatureCollection lokasi dalam radius (meter), diurutkan dari yang terdekat.
+    Setiap fitur punya properties.jarak_m. Opsional: &jenis=gudang
+
+    PENTING: fungsi ini harus ditulis SEBELUM /api/lokasi/{lokasi_id}.
+    Kalau sesudahnya, kata "terdekat" dianggap {lokasi_id} dan hasilnya 422.
+    """
+    sql = """WITH titik AS (
+      SELECT ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography AS g
+    ), hasil AS (
+      SELECT l.id, l.nama, l.jenis, l.kapasitas, l.geom,
+             ROUND(ST_Distance(l.geom::geography, t.g)) AS jarak_m
+      FROM lokasi l, titik t
+      WHERE ST_DWithin(l.geom::geography, t.g, %s)"""
+    params = [lng, lat, radius_m]
+    if jenis:
+        sql += " AND l.jenis = %s"
+        params.append(jenis)
+    sql += """
+    )
+    SELECT json_build_object(
+      'type', 'FeatureCollection',
+      'features', COALESCE(json_agg(json_build_object(
+        'type', 'Feature',
+        'geometry', ST_AsGeoJSON(geom)::json,
+        'properties', json_build_object('id', id, 'nama', nama, 'jenis', jenis,
+                                        'kapasitas', kapasitas, 'jarak_m', jarak_m)
+      ) ORDER BY jarak_m, id), '[]'::json)) AS fc FROM hasil"""
     with get_conn() as conn:
         return conn.execute(sql, params).fetchone()["fc"]
 
