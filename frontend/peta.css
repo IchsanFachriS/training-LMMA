@@ -1,0 +1,36 @@
+/* Minggu 6: tambahan gaya untuk halaman peta tematik */
+#status { margin: 0 0 8px; font-size: 13px; color: #a2d263; }
+#status.error { color: #ff7b7b; }
+
+#daftar-area { list-style: none; padding: 0; margin: 0; }
+#daftar-area li {
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background: #13263a;
+  border-radius: 6px;
+  cursor: pointer;
+  border-left: 6px solid transparent;
+}
+#daftar-area li:hover { background: #206baa; }
+
+a { color: #a2d263; }
+
+/* Legenda di pojok kanan bawah peta */
+.legenda {
+  background: #fff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.legenda b { display: block; margin-top: 4px; }
+.legenda i {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1px solid #999;
+}
+.legenda i.bulat { border-radius: 50%; border-color: #fff; }

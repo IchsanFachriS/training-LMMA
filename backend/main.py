@@ -160,4 +160,23 @@ def outlet_geojson():
         return conn.execute(sql).fetchone()["fc"]
 
 
+@app.get("/api/area-layanan.geojson")
+def area_layanan_geojson():
+    """Minggu 6: polygon area layanan + ringkasan untuk peta tematik (choropleth).
+    properties: id, kode, nama, target, jumlah_outlet, total_omzet_jt, capaian_pct
+    Butuh VIEW v_area_ringkasan (sql/06_view_area_ringkasan.sql).
+    """
+    sql = """SELECT json_build_object(
+      'type', 'FeatureCollection',
+      'features', COALESCE(json_agg(json_build_object(
+        'type', 'Feature', 'geometry', geometry,
+        'properties', json_build_object(
+          'id', id, 'kode', kode, 'nama', nama, 'target', target,
+          'jumlah_outlet', jumlah_outlet, 'total_omzet_jt', total_omzet_jt,
+          'capaian_pct', capaian_pct)
+      ) ORDER BY id), '[]'::json)) AS fc FROM v_area_ringkasan"""
+    with get_conn() as conn:
+        return conn.execute(sql).fetchone()["fc"]
+
+
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

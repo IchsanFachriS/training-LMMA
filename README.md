@@ -142,6 +142,25 @@ Data latihan: `data/uji_radius.csv` (7 titik uji beserta hasil yang diharapkan).
 Syarat hasilnya cocok: tabel `lokasi` berisi 4 data awal + 5 data dari `data/lokasi_baru.json`.
 Frontend: centang "Mode radius", lalu klik peta.
 
+## Minggu 6 Sesi 1: peta tematik (style, popup, legenda)
+
+```bash
+psql -d training_lmma -f sql/06_view_area_ringkasan.sql   # VIEW v_area_ringkasan + GRANT SELECT
+```
+
+| Method | URL | Hasil |
+|--------|-----|-------|
+| GET | `/api/area-layanan.geojson` | 200 + FeatureCollection polygon area, properties berisi `jumlah_outlet`, `total_omzet_jt`, `capaian_pct` |
+
+Buka **http://localhost:8000/peta.html**:
+
+- Area layanan diwarnai menurut capaian target (choropleth): kurang dari 60%, 60 sampai 79%, 80% ke atas.
+- Outlet: warna menurut kategori, ukuran menurut omzet.
+- Layer control untuk ganti peta dasar dan menyalakan/mematikan layer, legenda di kanan bawah.
+- Klik nama area di panel untuk zoom dan membuka popup.
+
+Aturan warna ditulis sekali (`warnaCapaian`, `WARNA_KATEGORI`) lalu dipakai oleh layer dan legenda, supaya keduanya tidak pernah berbeda.
+
 ## Yang bisa diamati
 
 1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.
