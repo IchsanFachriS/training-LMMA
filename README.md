@@ -161,6 +161,29 @@ Buka **http://localhost:8000/peta.html**:
 
 Aturan warna ditulis sekali (`warnaCapaian`, `WARNA_KATEGORI`) lalu dipakai oleh layer dan legenda, supaya keduanya tidak pernah berbeda.
 
+## Minggu 6 Sesi 2: peta yang berbicara dengan API
+
+Tidak ada SQL baru. Dua endpoint outlet ditambah:
+
+| Method | URL | Hasil |
+|--------|-----|-------|
+| GET | `/api/outlet.geojson?kategori=kafe` | hanya kategori itu; 422 jika bukan `retail`/`kafe` |
+| GET | `/api/outlet.geojson?bbox=107.58,-6.95,107.64,-6.88` | hanya outlet di kotak layar (bujur dulu); 422 jika formatnya salah |
+| GET | `/api/outlet/terdekat?lng=&lat=&n=3` | n outlet terdekat (KNN, `n` 1 sampai 10), tiap fitur punya `urutan` dan `jarak_m` |
+
+Di `peta.html`:
+
+- **Filter kategori**: pilihan di panel menjadi query parameter, lalu peta digambar ulang dari response.
+- **Hanya muat yang tampil di layar**: saat peta digeser/di-zoom, frontend mengirim `bbox` dari `map.getBounds().toBBoxString()`. Request dikirim 300 ms setelah gerakan terakhir (debounce).
+- **Outlet terdekat**: centang lalu klik peta. Garis putus-putus ke n outlet terdekat, daftar jarak di panel.
+- Panel **Request terakhir** menampilkan URL dan status setiap request.
+
+Catatan teknis:
+
+- Klik di atas polygon yang punya popup tidak sampai ke event `click` milik peta, jadi pencarian memakai `preclick`.
+- GeoJSON menyimpan `[lng, lat]`, Leaflet memakai `(lat, lng)`. Tertukar = titik nyasar atau hasil bbox kosong.
+- Hasil uji KNN dari (107.6098, -6.9147), n=3: Outlet Riau 1482 m, Outlet Pasteur 3034 m, Outlet Dago 3310 m.
+
 ## Yang bisa diamati
 
 1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.

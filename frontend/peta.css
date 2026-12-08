@@ -34,3 +34,18 @@ a { color: #a2d263; }
   border: 1px solid #999;
 }
 .legenda i.bulat { border-radius: 50%; border-color: #fff; }
+
+/* Minggu 6 Sesi 2: kontrol filter dan hasil terdekat */
+#panel label { display: grid; gap: 3px; font-size: 13px; margin-bottom: 8px; }
+#panel label.centang { display: flex; gap: 6px; align-items: center; }
+#panel select, #panel input[type=number] {
+  padding: 6px;
+  border: 1px solid #2b4560;
+  border-radius: 4px;
+  background: #13263a;
+  color: #e3ece8;
+}
+#hasil-terdekat { padding-left: 20px; margin: 0; font-size: 13px; }
+#hasil-terdekat li { margin-bottom: 4px; cursor: pointer; }
+#hasil-terdekat li:hover { color: #a2d263; }
+#request { font-size: 12px; white-space: pre-wrap; word-break: break-all; }

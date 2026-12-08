@@ -146,18 +146,90 @@ def hapus_lokasi(lokasi_id: int):
         raise HTTPException(404, "Lokasi tidak ditemukan")
 
 
+@app.get("/api/outlet/terdekat")
+def outlet_terdekat(
+    lng: float = Query(ge=-180, le=180),
+    lat: float = Query(ge=-90, le=90),
+    n: int = Query(default=3, ge=1, le=10),
+    kategori: Literal["retail", "kafe"] | None = None,
+):
+    """Minggu 6 Sesi 2: n outlet terdekat dari satu titik (KNN), berapa pun jaraknya.
+    GET /api/outlet/terdekat?lng=107.6098&lat=-6.9147&n=3
+    properties tambahan: urutan (1 = paling dekat) dan jarak_m.
+    <-> hanya untuk mengurutkan (derajat, pakai index GiST); jarak meter dari ST_Distance geography.
+    Ditulis SEBELUM route /api/outlet/{id} (jika ada), supaya "terdekat" tidak dibaca sebagai id.
+    """
+    sql = """WITH titik AS (
+      SELECT ST_SetSRID(ST_MakePoint(%s, %s), 4326) AS g
+    ), hasil AS (
+      SELECT o.id, o.nama, o.kategori, o.omzet_jt, o.geom,
+             ROUND(ST_Distance(o.geom::geography, t.g::geography)) AS jarak_m,
+             row_number() OVER (ORDER BY o.geom <-> t.g) AS urutan
+      FROM outlet_bandung o, titik t"""
+    params = [lng, lat]
+    if kategori:
+        sql += " WHERE o.kategori = %s"
+        params.append(kategori)
+    sql += """
+      ORDER BY o.geom <-> t.g
+      LIMIT %s
+    )
+    SELECT json_build_object(
+      'type', 'FeatureCollection',
+      'features', COALESCE(json_agg(json_build_object(
+        'type', 'Feature',
+        'geometry', ST_AsGeoJSON(geom)::json,
+        'properties', json_build_object('id', id, 'nama', nama, 'kategori', kategori,
+                                        'omzet_jt', omzet_jt, 'urutan', urutan, 'jarak_m', jarak_m)
+      ) ORDER BY urutan), '[]'::json)) AS fc FROM hasil"""
+    params.append(n)
+    with get_conn() as conn:
+        return conn.execute(sql, params).fetchone()["fc"]
+
+
+def parse_bbox(bbox: str) -> list[float]:
+    """'xmin,ymin,xmax,ymax' -> [xmin, ymin, xmax, ymax], atau 422 jika formatnya salah."""
+    try:
+        angka = [float(x) for x in bbox.split(",")]
+    except ValueError:
+        angka = []
+    if len(angka) != 4 or angka[0] >= angka[2] or angka[1] >= angka[3]:
+        raise HTTPException(422, "bbox harus 4 angka: xmin,ymin,xmax,ymax (bujur dulu, min < max)")
+    return angka
+
+
 @app.get("/api/outlet.geojson")
-def outlet_geojson():
+def outlet_geojson(
+    kategori: Literal["retail", "kafe"] | None = None,
+    bbox: str | None = Query(default=None, description="xmin,ymin,xmax,ymax"),
+):
+    """Outlet + nama area layanan.
+    Minggu 6 Sesi 2: filter opsional
+      ?kategori=kafe                       -> hanya kategori itu
+      ?bbox=107.58,-6.95,107.64,-6.88      -> hanya yang ada di kotak layar peta
+    Keduanya boleh digabung.
+    """
     sql = """SELECT json_build_object(
       'type', 'FeatureCollection',
       'features', COALESCE(json_agg(json_build_object(
-        'type', 'Feature', 'geometry', geometry,
+        'type', 'Feature', 'geometry', ST_AsGeoJSON(o.geom)::json,
         'properties', json_build_object(
-          'id', id, 'nama', nama, 'kategori', kategori,
-          'omzet_jt', omzet_jt, 'area', area)
-      )), '[]'::json)) AS fc FROM v_outlet_geojson"""
+          'id', o.id, 'nama', o.nama, 'kategori', o.kategori,
+          'omzet_jt', o.omzet_jt, 'area', a.nama)
+      ) ORDER BY o.id), '[]'::json)) AS fc
+    FROM outlet_bandung o
+    LEFT JOIN area_layanan a ON ST_Within(o.geom, a.geom)"""
+    where, params = [], []
+    if kategori:
+        where.append("o.kategori = %s")
+        params.append(kategori)
+    if bbox:
+        where.append("o.geom && ST_MakeEnvelope(%s, %s, %s, %s, 4326)")
+        params.extend(parse_bbox(bbox))
+    if where:
+        sql += " WHERE " + " AND ".join(where)
     with get_conn() as conn:
-        return conn.execute(sql).fetchone()["fc"]
+        return conn.execute(sql, params).fetchone()["fc"]
 
 
 @app.get("/api/area-layanan.geojson")

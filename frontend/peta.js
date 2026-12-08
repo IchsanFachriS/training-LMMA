@@ -1,4 +1,4 @@
-// Minggu 6 Sesi 1: peta tematik dari API (style, popup, layer control, legenda)
+// Minggu 6: peta tematik (Sesi 1) dan peta yang berbicara dengan API (Sesi 2)
 
 const map = L.map("map").setView([-6.91, 107.63], 13);
 
@@ -122,27 +122,116 @@ function isiDaftarArea() {
   });
 }
 
-// 9. Ambil dua GeoJSON sekaligus dari API, lalu gambar
+// 9. Ambil GeoJSON dari API, catat request terakhir di panel
 async function ambilGeoJSON(url) {
   const res = await fetch(url);
+  document.getElementById("request").textContent =
+    `GET ${decodeURIComponent(url)}\n${res.status} ${res.statusText}`;
   if (!res.ok) throw new Error(`${url} gagal: ${res.status}`);
   return res.json();
 }
 
-async function muatData() {
+async function muatArea() {
+  const area = await ambilGeoJSON("/api/area-layanan.geojson");
+  layerArea.addData(area).addTo(map).bringToBack();
+  map.fitBounds(layerArea.getBounds(), { padding: [20, 20] });
+  isiDaftarArea();
+}
+
+// ===== Sesi 2: peta yang berbicara dengan API =====
+
+const pilihKategori = document.getElementById("filter-kategori");
+const modeLayar = document.getElementById("mode-layar");
+const modeTerdekat = document.getElementById("mode-terdekat");
+
+// 10. Pilihan di panel -> query parameter di URL
+function urlOutlet() {
+  const params = new URLSearchParams();
+  if (pilihKategori.value) params.set("kategori", pilihKategori.value);
+  if (modeLayar.checked) {
+    params.set("bbox", map.getBounds().toBBoxString());   // "xmin,ymin,xmax,ymax"
+  }
+  const qs = params.toString();
+  return qs ? `/api/outlet.geojson?${qs}` : "/api/outlet.geojson";
+}
+
+let nomorPermintaan = 0;   // response lama diabaikan jika sudah ada permintaan baru
+
+async function muatOutlet() {
+  const nomor = ++nomorPermintaan;
+  tampilkanStatus("Memuat outlet...");
   try {
-    const [area, outlet] = await Promise.all([
-      ambilGeoJSON("/api/area-layanan.geojson"),
-      ambilGeoJSON("/api/outlet.geojson"),
-    ]);
-    layerArea.addData(area).addTo(map);
-    layerOutlet.addData(outlet).addTo(map);
-    map.fitBounds(layerArea.getBounds(), { padding: [20, 20] });
-    isiDaftarArea();
-    tampilkanStatus(`${area.features.length} area, ${outlet.features.length} outlet`);
+    const data = await ambilGeoJSON(urlOutlet());
+    if (nomor !== nomorPermintaan) return;
+    layerOutlet.clearLayers();
+    layerOutlet.addData(data).addTo(map);
+    tampilkanStatus(data.features.length
+      ? `${data.features.length} outlet tampil`
+      : "Tidak ada outlet untuk filter ini");
   } catch (err) {
     tampilkanStatus(err.message, true);
   }
 }
 
-muatData();
+pilihKategori.onchange = muatOutlet;
+modeLayar.onchange = muatOutlet;
+
+// 11. Peta digeser atau di-zoom: tunggu 300 ms sejak gerakan terakhir (debounce)
+let timerGeser;
+map.on("moveend", () => {
+  if (!modeLayar.checked) return;
+  clearTimeout(timerGeser);
+  timerGeser = setTimeout(muatOutlet, 300);
+});
+
+// 12. Klik peta -> n outlet terdekat (KNN), garis putus-putus ke tiap outlet
+const layerTerdekat = L.layerGroup().addTo(map);
+
+async function cariTerdekat(latlng) {
+  const params = new URLSearchParams({
+    lng: latlng.lng.toFixed(5),
+    lat: latlng.lat.toFixed(5),
+    n: document.getElementById("jumlah-n").value,
+  });
+  if (pilihKategori.value) params.set("kategori", pilihKategori.value);
+
+  try {
+    const data = await ambilGeoJSON(`/api/outlet/terdekat?${params}`);
+    layerTerdekat.clearLayers();
+    L.marker(latlng).bindTooltip("Titik klik").addTo(layerTerdekat);
+
+    const ul = document.getElementById("hasil-terdekat");
+    ul.innerHTML = "";
+    data.features.forEach((f) => {
+      const [lng, lat] = f.geometry.coordinates;   // GeoJSON: [lng, lat]
+      const tujuan = L.latLng(lat, lng);            // Leaflet: (lat, lng)
+      L.polyline([latlng, tujuan], { color: "#d62728", weight: 2, dashArray: "6 6" })
+        .bindTooltip(`${f.properties.jarak_m} m`)
+        .addTo(layerTerdekat);
+
+      const li = document.createElement("li");
+      li.textContent = `${f.properties.nama}: ${f.properties.jarak_m} m`;
+      li.onclick = () => map.setView(tujuan, 16);
+      ul.appendChild(li);
+    });
+    tampilkanStatus(`${data.features.length} outlet terdekat`);
+  } catch (err) {
+    tampilkanStatus(err.message, true);
+  }
+}
+
+// "preclick", bukan "click": klik di atas polygon yang punya popup tidak diteruskan
+// ke event "click" milik peta, sedangkan "preclick" selalu sampai.
+map.on("preclick", (e) => {
+  if (modeTerdekat.checked) cariTerdekat(e.latlng);
+});
+
+// Saat mode terdekat aktif, klik dipakai untuk mencari, jadi popup langsung ditutup
+map.on("popupopen", (e) => {
+  if (modeTerdekat.checked) map.closePopup(e.popup);
+});
+
+// 13. Mulai: area dulu (untuk fitBounds), lalu outlet
+muatArea()
+  .then(muatOutlet)
+  .catch((err) => tampilkanStatus(err.message, true));
