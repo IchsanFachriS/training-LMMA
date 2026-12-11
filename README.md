@@ -184,6 +184,25 @@ Catatan teknis:
 - GeoJSON menyimpan `[lng, lat]`, Leaflet memakai `(lat, lng)`. Tertukar = titik nyasar atau hasil bbox kosong.
 - Hasil uji KNN dari (107.6098, -6.9147), n=3: Outlet Riau 1482 m, Outlet Pasteur 3034 m, Outlet Dago 3310 m.
 
+### Melindungi koordinat: generalisasi dan raster tile
+
+Koordinat di response GeoJSON bisa dibaca siapa pun lewat DevTools (tab Network). Enkripsi di sisi klien tidak
+menyelesaikannya, karena peta butuh koordinat asli dan kuncinya ikut terkirim ke browser. Yang melindungi adalah
+**tidak mengirim koordinat presisi sama sekali**. Dua cara:
+
+1. **Generalisasi (dikerjakan peserta).** Jalankan `sql/06b_view_outlet_generalisasi.sql` sebagai postgres. VIEW
+   `v_outlet_umum` membulatkan titik ke grid 0.001 derajat (sekitar 110 m) dengan `ST_SnapToGrid`.
+   Endpoint `GET /api/outlet-umum.geojson` membaca view itu. Bentuk response sama dengan `/api/outlet.geojson`,
+   hanya koordinatnya yang digeneralisasi. Mengubah 0.001 menjadi 0.0001 mempertajam hasil (sekitar 11 m).
+2. **Raster tile (demo trainer, sebagai pengenalan).** `GET /tiles/outlet/{z}/{x}/{y}.png` menggambar titik
+   outlet menjadi gambar PNG di server (`backend/tiles.py`, memakai Pillow). Browser hanya menerima gambar, jadi tidak
+   ada koordinat di response. Frontend cukup memakai `L.tileLayer(...)` sebagai pengganti `L.geoJSON`.
+   Bandingkan ketiganya di `peta_tile.html` (GeoJSON asli, GeoJSON digeneralisasi, raster tile).
+
+Batas raster tile: tidak ada popup atau klik langsung karena yang tampil hanya gambar, beban menggambar ada di
+server, dan orang masih bisa memperkirakan lokasi dari gambar (hanya sampai tingkat piksel pada zoom itu).
+Versi yang lebih lengkap (GeoServer/WMS, cache tile, login di depan tile) dibahas di Minggu 9 saat deployment.
+
 ## Yang bisa diamati
 
 1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.

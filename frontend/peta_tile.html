@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo: GeoJSON vs Raster Tile</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="peta.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside id="panel">
+    <h1>GeoJSON vs Raster Tile</h1>
+    <p id="status">Pilih cara menampilkan outlet.</p>
+
+    <h2>Cara menampilkan outlet</h2>
+    <label class="centang"><input type="radio" name="mode" value="geojson" checked>
+      GeoJSON asli (<code>/api/outlet.geojson</code>)</label>
+    <label class="centang"><input type="radio" name="mode" value="umum">
+      GeoJSON digeneralisasi (<code>/api/outlet-umum.geojson</code>)</label>
+    <label class="centang"><input type="radio" name="mode" value="tile">
+      Raster tile (<code>/tiles/outlet/{z}/{x}/{y}.png</code>)</label>
+
+    <h2>Yang dicoba di kelas</h2>
+    <ol class="petunjuk">
+      <li>Buka DevTools (F12) tab Network, lalu pilih tiap mode.</li>
+      <li>Mode GeoJSON: buka response-nya, koordinat terbaca persis.</li>
+      <li>Mode digeneralisasi: koordinat dibulatkan, titik bergeser sedikit.</li>
+      <li>Mode tile: hanya ada gambar PNG, tidak ada koordinat sama sekali.</li>
+      <li>Zoom dekat, bandingkan posisi titik di ketiga mode.</li>
+      <li>Klik sebuah titik di tiap mode. Di mode tile, popup tidak muncul. Kenapa?</li>
+    </ol>
+
+    <h2>Request terakhir</h2>
+    <pre id="request">-</pre>
+
+    <p class="petunjuk"><a href="peta.html">Kembali ke peta tematik</a></p>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="peta_tile.js"></script>
+</body>
+</html>

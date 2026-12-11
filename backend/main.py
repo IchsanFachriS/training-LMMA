@@ -8,11 +8,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from db import get_conn
+from tiles import router as tiles_router
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 app = FastAPI(title="WebGIS LMMA Indonesia")
+app.include_router(tiles_router)   # Minggu 6 Sesi 2: /tiles/outlet/{z}/{x}/{y}.png
 
 
 class LokasiIn(BaseModel):
@@ -228,6 +230,29 @@ def outlet_geojson(
         params.extend(parse_bbox(bbox))
     if where:
         sql += " WHERE " + " AND ".join(where)
+    with get_conn() as conn:
+        return conn.execute(sql, params).fetchone()["fc"]
+
+
+@app.get("/api/outlet-umum.geojson")
+def outlet_umum_geojson(kategori: Literal["retail", "kafe"] | None = None):
+    """Minggu 6 Sesi 2: versi /api/outlet.geojson dengan koordinat DIGENERALISASI.
+    Membaca VIEW v_outlet_umum (titik di-snap ke grid ~110 m), bukan tabel outlet_bandung.
+    Bentuk response sama dengan /api/outlet.geojson, jadi frontend cukup mengganti URL.
+    Butuh sql/06b_view_outlet_generalisasi.sql.
+    """
+    sql = """SELECT json_build_object(
+      'type', 'FeatureCollection',
+      'features', COALESCE(json_agg(json_build_object(
+        'type', 'Feature', 'geometry', geometry,
+        'properties', json_build_object(
+          'id', id, 'nama', nama, 'kategori', kategori,
+          'omzet_jt', omzet_jt, 'area', area)
+      ) ORDER BY id), '[]'::json)) AS fc FROM v_outlet_umum"""
+    params = []
+    if kategori:
+        sql += " WHERE kategori = %s"
+        params.append(kategori)
     with get_conn() as conn:
         return conn.execute(sql, params).fetchone()["fc"]
 
