@@ -7,7 +7,8 @@
 CREATE EXTENSION IF NOT EXISTS postgis;
 
 DROP VIEW  IF EXISTS v_outlet_geojson;
-DROP TABLE IF EXISTS lokasi, outlet_bandung, area_layanan;
+DROP VIEW IF EXISTS v_area_ringkasan;
+DROP TABLE IF EXISTS lokasi, outlet_bandung, area_layanan CASCADE;
 
 CREATE TABLE lokasi (
   id         SERIAL PRIMARY KEY,
