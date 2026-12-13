@@ -190,7 +190,7 @@ Koordinat di response GeoJSON bisa dibaca siapa pun lewat DevTools (tab Network)
 menyelesaikannya, karena peta butuh koordinat asli dan kuncinya ikut terkirim ke browser. Yang melindungi adalah
 **tidak mengirim koordinat presisi sama sekali**. Dua cara:
 
-1. **Generalisasi (dikerjakan peserta).** Jalankan `sql/06b_view_outlet_generalisasi.sql` sebagai postgres. VIEW
+1. **Generalisasi (dikerjakan peserta).** (Jika `00_setup_minggu4.sql` dijalankan ulang, VIEW ikut terhapus: jalankan lagi `06` lalu `06b`.) Jalankan `sql/06b_view_outlet_generalisasi.sql` sebagai postgres. VIEW
    `v_outlet_umum` membulatkan titik ke grid 0.001 derajat (sekitar 110 m) dengan `ST_SnapToGrid`.
    Endpoint `GET /api/outlet-umum.geojson` membaca view itu. Bentuk response sama dengan `/api/outlet.geojson`,
    hanya koordinatnya yang digeneralisasi. Mengubah 0.001 menjadi 0.0001 mempertajam hasil (sekitar 11 m).
