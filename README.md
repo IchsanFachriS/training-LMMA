@@ -1,48 +1,85 @@
-# WebGIS Minggu 1: Contoh Frontend + Backend
+# WebGIS LMMA Indonesia: Kode Latihan Training
 
-Contoh paling sederhana alur **Frontend → Backend → Data → Backend → Frontend**.
-
-- Frontend: HTML, CSS, JavaScript, Leaflet
-- Backend: Python + FastAPI
-- Data: file `lokasi.geojson` (belum pakai database; PostgreSQL/PostGIS mulai Minggu 2)
+Kode latihan training WebGIS (backend Python + FastAPI, database PostgreSQL/PostGIS, frontend HTML/CSS/JavaScript + Leaflet).
+Alur dasarnya: **Frontend -> Backend (API) -> Database -> Backend -> Frontend**.
+Setiap sesi punya branch sendiri (`minggu-4-sesi-1` ... `minggu-6-sesi-2`); branch ini berisi kode sampai Minggu 6 Sesi 2.
 
 ## Struktur
 
 ```
-webgis-minggu1/
+.
 ├── backend/
-│   ├── main.py              # 3 endpoint API + menyajikan frontend
+│   ├── main.py              # semua endpoint API + menyajikan folder frontend
+│   ├── db.py                # koneksi PostgreSQL (membaca DATABASE_URL dari .env)
+│   ├── tiles.py             # Minggu 6 Sesi 2: raster tile outlet (/tiles/...)
 │   ├── requirements.txt
-│   └── data/lokasi.geojson  # 5 fitur: 3 Point, 1 LineString, 1 Polygon
+│   ├── .env.example         # salin menjadi .env
+│   └── data/lokasi.geojson  # data Minggu 1 (arsip, tidak dipakai lagi sejak Minggu 4)
+├── sql/                     # dijalankan berurutan sesuai nomor (lihat tabel di bawah)
+├── data/                    # data latihan: lokasi_baru.json, lokasi_salah.json, uji_radius.csv
 └── frontend/
-    ├── index.html
-    ├── style.css
-    └── app.js               # fetch ke API, gambar di Leaflet, tampilkan request/response
+    ├── index.html, app.js, style.css   # peta lokasi + form CRUD + panel request (Minggu 1 sampai 5)
+    ├── peta.html, peta.js, peta.css    # peta tematik, filter, bbox, KNN (Minggu 6)
+    └── peta_tile.html, peta_tile.js    # perbandingan GeoJSON asli, digeneralisasi, raster tile (Minggu 6 Sesi 2)
 ```
 
 ## Cara menjalankan
 
-Butuh Python 3.10 atau lebih baru.
+Butuh Python 3.10 atau lebih baru dan PostgreSQL dengan ekstensi PostGIS.
 
 ```bash
+# 1. Database (jalankan sebagai postgres; urutan file di bawah)
+createdb training_lmma
+psql -d training_lmma -f sql/00_setup_minggu4.sql
+
+# 2. Backend
 cd backend
 python -m venv venv
 venv\Scripts\activate          # Windows
 # source venv/bin/activate     # macOS / Linux
 pip install -r requirements.txt
+cp .env.example .env          # isi password api_user
 uvicorn main:app --reload
 ```
 
-Lalu buka **http://localhost:8000**.
+Lalu buka **http://localhost:8000** (peta lokasi) atau **http://localhost:8000/peta.html** (peta tematik).
+Dokumentasi API otomatis: http://localhost:8000/docs
 
-## Endpoint
+## File SQL
 
-| Method | URL                | Hasil                                  |
-|--------|--------------------|----------------------------------------|
-| GET    | `/api/lokasi`      | 200 + FeatureCollection semua lokasi   |
-| GET    | `/api/lokasi?jenis=gudang` | 200 + FeatureCollection yang difilter (Minggu 4) |
-| GET    | `/api/lokasi/{id}` | 200 + satu Feature, atau 404           |
-| POST   | `/api/lokasi`      | 201 + Feature baru (disimpan di memori) |
+Jalankan sebagai `postgres` di database `training_lmma`, sesuai urutan sesi.
+
+| File | Sesi | Isi |
+|------|------|-----|
+| `00_setup_minggu4.sql` | Minggu 4 | tabel `lokasi`, `outlet_bandung`, `area_layanan` + data awal (menghapus tabel lama bila ada) |
+| `01_dcl_api_user.sql` | Minggu 4 Sesi 2 | user `api_user`, hanya SELECT |
+| `02_dcl_insert.sql` | Minggu 5 Sesi 1 | hak INSERT + sequence |
+| `03_dcl_update_delete.sql` | Minggu 5 Sesi 1 | hak UPDATE, DELETE + tabel latihan `kunjungan_demo` |
+| `04_index_spasial.sql` | Minggu 5 Sesi 2 | index GiST `geom::geography` + uji SQL |
+| `05_query_spasial_lain.sql` | Minggu 5 Sesi 2 | contoh query spasial lain (bahan latihan) |
+| `06_view_area_ringkasan.sql` | Minggu 6 Sesi 1 | VIEW `v_area_ringkasan` + GRANT SELECT |
+| `06b_view_outlet_generalisasi.sql` | Minggu 6 Sesi 2 | VIEW `v_outlet_umum` (koordinat digeneralisasi) |
+
+## Ringkasan endpoint
+
+| Method | URL | Sesi |
+|--------|-----|------|
+| GET | `/api/lokasi`, `/api/lokasi?jenis=` | Minggu 1, 4 |
+| GET | `/api/lokasi/{id}` | Minggu 1 |
+| POST / PUT / DELETE | `/api/lokasi`, `/api/lokasi/{id}` | Minggu 5 Sesi 1 |
+| GET | `/api/lokasi/terdekat?lng=&lat=&radius_m=` | Minggu 5 Sesi 2 |
+| GET | `/api/outlet.geojson` (`?kategori=`, `?bbox=`) | Minggu 4, 6 Sesi 2 |
+| GET | `/api/area-layanan.geojson` | Minggu 6 Sesi 1 |
+| GET | `/api/outlet/terdekat?lng=&lat=&n=` | Minggu 6 Sesi 2 |
+| GET | `/api/outlet-umum.geojson` | Minggu 6 Sesi 2 |
+| GET | `/tiles/outlet/{z}/{x}/{y}.png` | Minggu 6 Sesi 2 |
+
+Detail tiap endpoint ada di bagian per sesi di bawah.
+
+## Minggu 1: frontend dan backend sederhana
+
+Contoh paling sederhana alur frontend -> backend -> data. Saat itu data masih file `lokasi.geojson` dan hasil POST
+disimpan di memori (hilang saat server dimatikan). Mulai Minggu 4 data dibaca dari database.
 
 Contoh body POST (coba di Thunder Client):
 
@@ -50,7 +87,12 @@ Contoh body POST (coba di Thunder Client):
 { "nama": "Gudang Timur", "jenis": "gudang", "lng": 107.63, "lat": -6.91 }
 ```
 
-Data hasil POST hilang saat server dimatikan, karena belum ada database.
+Yang bisa diamati di `index.html`:
+
+1. Buka DevTools (F12) -> tab **Network** -> reload. Ada request `GET /api/lokasi` dengan status 200.
+2. Klik nama lokasi di panel kanan -> request `GET /api/lokasi/{id}`, peta zoom ke lokasi itu.
+3. Klik tombol **Coba GET /api/lokasi/999** -> status 404.
+4. Panel kanan selalu menampilkan method, URL, status, waktu, dan body response terakhir.
 
 ## Minggu 4 Sesi 1: query parameter
 
@@ -202,15 +244,3 @@ menyelesaikannya, karena peta butuh koordinat asli dan kuncinya ikut terkirim ke
 Batas raster tile: tidak ada popup atau klik langsung karena yang tampil hanya gambar, beban menggambar ada di
 server, dan orang masih bisa memperkirakan lokasi dari gambar (hanya sampai tingkat piksel pada zoom itu).
 Versi yang lebih lengkap (GeoServer/WMS, cache tile, login di depan tile) dibahas di Minggu 9 saat deployment.
-
-## Yang bisa diamati
-
-1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.
-2. Klik nama lokasi di panel kanan → request `GET /api/lokasi/{id}`, peta zoom ke lokasi itu.
-3. Klik tombol **Coba GET /api/lokasi/999** → status 404.
-4. Panel kanan selalu menampilkan method, URL, status, waktu, dan body response terakhir.
-
-## Batasan
-
-Contoh ini sengaja dibuat minimal untuk Minggu 1. Database, routing FastAPI yang lebih lengkap,
-validasi, CORS, dan deployment dibahas di minggu-minggu berikutnya.
