@@ -184,24 +184,26 @@ Catatan teknis:
 - GeoJSON menyimpan `[lng, lat]`, Leaflet memakai `(lat, lng)`. Tertukar = titik nyasar atau hasil bbox kosong.
 - Hasil uji KNN dari (107.6098, -6.9147), n=3: Outlet Riau 1482 m, Outlet Pasteur 3034 m, Outlet Dago 3310 m.
 
-### Melindungi koordinat: generalisasi dan raster tile
+### Melindungi koordinat: generalisasi
 
 Koordinat di response GeoJSON bisa dibaca siapa pun lewat DevTools (tab Network). Enkripsi di sisi klien tidak
 menyelesaikannya, karena peta butuh koordinat asli dan kuncinya ikut terkirim ke browser. Yang melindungi adalah
-**tidak mengirim koordinat presisi sama sekali**. Dua cara:
+**tidak mengirim koordinat presisi sama sekali**. Cara yang dikerjakan di kelas adalah generalisasi:
 
-1. **Generalisasi (dikerjakan peserta).** (Jika `00_setup_minggu4.sql` dijalankan ulang, VIEW ikut terhapus: jalankan lagi `06` lalu `06b`.) Jalankan `sql/06b_view_outlet_generalisasi.sql` sebagai postgres. VIEW
+**Generalisasi (dikerjakan peserta).** (Jika `00_setup_minggu4.sql` dijalankan ulang, VIEW ikut terhapus: jalankan lagi `06` lalu `06b`.) Jalankan `sql/06b_view_outlet_generalisasi.sql` sebagai postgres. VIEW
    `v_outlet_umum` membulatkan titik ke grid 0.001 derajat (sekitar 110 m) dengan `ST_SnapToGrid`.
    Endpoint `GET /api/outlet-umum.geojson` membaca view itu. Bentuk response sama dengan `/api/outlet.geojson`,
    hanya koordinatnya yang digeneralisasi. Mengubah 0.001 menjadi 0.0001 mempertajam hasil (sekitar 11 m).
-2. **Raster tile (demo trainer, sebagai pengenalan).** `GET /tiles/outlet/{z}/{x}/{y}.png` menggambar titik
-   outlet menjadi gambar PNG di server (`backend/tiles.py`, memakai Pillow). Browser hanya menerima gambar, jadi tidak
-   ada koordinat di response. Frontend cukup memakai `L.tileLayer(...)` sebagai pengganti `L.geoJSON`.
-   Bandingkan ketiganya di `peta_tile.html` (GeoJSON asli, GeoJSON digeneralisasi, raster tile).
+Bandingkan versi asli dan digeneralisasi di `peta_umum.html`.
 
-Batas raster tile: tidak ada popup atau klik langsung karena yang tampil hanya gambar, beban menggambar ada di
-server, dan orang masih bisa memperkirakan lokasi dari gambar (hanya sampai tingkat piksel pada zoom itu).
-Versi yang lebih lengkap (GeoServer/WMS, cache tile, login di depan tile) dibahas di Minggu 9 saat deployment.
+Cara lain hanya dibahas sebagai konsep, tanpa kode:
+
+- **Raster tile:** server menggambar titik menjadi gambar PNG, jadi browser tidak menerima koordinat. Popup dan klik
+  tidak langsung tersedia, dan beban menggambar ada di server.
+- **Vector tile (MVT):** server mengirim geometri yang dibulatkan ke grid tile. Cepat untuk data besar dan popup tetap
+  bisa, tetapi koordinatnya masih bisa dibaca, jadi bukan cara menyembunyikan koordinat.
+
+Versi lengkap (GeoServer/WMS, cache tile, login di depan layanan) dibahas di Minggu 9 saat deployment.
 
 ## Yang bisa diamati
 

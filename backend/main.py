@@ -8,13 +8,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from db import get_conn
-from tiles import router as tiles_router
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 app = FastAPI(title="WebGIS LMMA Indonesia")
-app.include_router(tiles_router)   # Minggu 6 Sesi 2: /tiles/outlet/{z}/{x}/{y}.png
 
 
 class LokasiIn(BaseModel):

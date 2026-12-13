@@ -34,5 +34,5 @@ ORDER BY o.id;
 --    Kalau API publik TIDAK BOLEH membaca koordinat asli sama sekali, cabut hak tabelnya:
 --      REVOKE SELECT ON outlet_bandung FROM api_user;
 --    Hati-hati: endpoint lain yang masih membaca outlet_bandung (misalnya /api/outlet.geojson,
---    KNN, dan tile di bawah) akan ikut gagal. Di kelas ini hak itu tetap diberikan,
+--    dan KNN) akan ikut gagal. Di kelas ini hak itu tetap diberikan,
 --    supaya peserta bisa membandingkan versi "asli" dan versi "umum".
