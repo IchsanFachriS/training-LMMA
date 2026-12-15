@@ -8,11 +8,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from db import get_conn
+from layer import router as layer_router
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 app = FastAPI(title="WebGIS LMMA Indonesia")
+app.include_router(layer_router)  # Minggu 7: upload data spasial
 
 
 class LokasiIn(BaseModel):

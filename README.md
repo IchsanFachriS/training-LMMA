@@ -216,3 +216,51 @@ Versi lengkap (GeoServer/WMS, cache tile, login di depan layanan) dibahas di Min
 
 Contoh ini sengaja dibuat minimal untuk Minggu 1. Database, routing FastAPI yang lebih lengkap,
 validasi, CORS, dan deployment dibahas di minggu-minggu berikutnya.
+
+## Minggu 7: upload data spasial (GeoJSON dan Shapefile)
+
+Pengguna mengunggah file lewat form, backend membacanya dengan GeoPandas, mengubah koordinatnya ke EPSG:4326, lalu
+menyimpannya ke PostGIS sebagai layer baru yang langsung tampil di peta.
+
+**Persiapan.** Jalankan `sql/08_tabel_layer_upload.sql` sebagai postgres (membuat tabel `layer_upload` dan
+`fitur_upload`, lalu memberi hak ke `api_user`). Lalu pasang paket baru: `pip install -r requirements.txt`
+(menambah `geopandas` dan `python-multipart`).
+
+**Endpoint** (kode di `backend/layer.py`):
+
+| Method | URL | Fungsi |
+|--------|-----|--------|
+| POST | `/api/layer/upload` | Form `nama` + `file` (.geojson, .json, .zip). 201 jika berhasil |
+| GET | `/api/layer` | Daftar layer, terbaru di atas |
+| GET | `/api/layer/{id}.geojson` | Isi satu layer. 404 jika tidak ada |
+| DELETE | `/api/layer/{id}` | Hapus layer beserta fiturnya. 404 jika tidak ada |
+
+**Aturan validasi upload:**
+
+| Kondisi | Status |
+|---------|--------|
+| Ekstensi bukan .geojson / .json / .zip | 415 |
+| Ukuran file lebih dari 10 MB (isi zip setelah diekstrak lebih dari 50 MB) | 413 |
+| Isi file rusak, zip tidak valid, zip tanpa .shp, path zip tidak aman | 422 |
+| CRS tidak terbaca (Shapefile tanpa .prj) | 422 |
+| Tidak ada fitur, atau lebih dari 5000 fitur | 422 |
+| Field `nama` kosong | 422 |
+
+**Alur di server:** cek ekstensi, baca file (dibatasi ukuran), buat GeoDataFrame, cek CRS dan isi, `to_crs(4326)`,
+lalu dua INSERT dalam satu transaksi (layer, lalu semua fiturnya). Gagal di tengah berarti tidak ada yang tersimpan.
+
+**Halaman `frontend/layer.html`:** form upload, daftar layer (centang untuk tampil, tombol hapus), popup atribut.
+Pemeriksaan ekstensi dan ukuran juga dilakukan di browser agar pesannya cepat, tetapi server tetap memeriksa ulang.
+Nama layer dan atribut selalu masuk HTML lewat `esc()`.
+
+**Data contoh** (`data/upload_contoh/`): `taman_bandung.geojson` (poligon), `jalan_utama.geojson` (garis),
+`umkm_bandung_utm.zip` (Shapefile titik dalam EPSG:32748, jadi harus diubah ke 4326).
+**Data yang harus ditolak** (`data/upload_salah/`): `bukan_spasial.txt` (415), `rusak.geojson` (422),
+`tanpa_prj.zip` (422).
+
+**Yang bisa diamati:**
+
+1. Unggah `umkm_bandung_utm.zip`: daftar menampilkan `EPSG:32748`, tetapi titiknya tampil di Bandung (sudah diubah ke 4326).
+2. Di DevTools tab Network, lihat request `POST /api/layer/upload`: Content-Type `multipart/form-data` dengan boundary.
+3. Unggah tiap file di `upload_salah/` dan baca pesan errornya.
+4. Hapus layer, lalu cek di pgAdmin: baris di `fitur_upload` ikut hilang.

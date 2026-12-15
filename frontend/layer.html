@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Layer Spasial</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="peta.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside id="panel">
+    <h1>Upload Layer</h1>
+    <p id="status">Pilih file GeoJSON atau Shapefile (.zip).</p>
+
+    <h2>Tambah layer</h2>
+    <form id="form-upload">
+      <label>Nama layer
+        <input type="text" id="nama" maxlength="100" required placeholder="mis. Taman Kota">
+      </label>
+      <label>File (.geojson, .json, .zip)
+        <input type="file" id="berkas" accept=".geojson,.json,.zip" required>
+      </label>
+      <button type="submit" id="tombol-upload">Unggah</button>
+    </form>
+
+    <h2>Daftar layer</h2>
+    <ul id="daftar-layer"></ul>
+
+    <h2>Request terakhir</h2>
+    <pre id="request">-</pre>
+
+    <p class="petunjuk"><a href="peta.html">Kembali ke peta tematik</a></p>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="layer.js"></script>
+</body>
+</html>
