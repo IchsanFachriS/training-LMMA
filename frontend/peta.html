@@ -15,17 +15,18 @@
     <h1>Peta Tematik LMMA</h1>
     <p id="status">Memuat data...</p>
 
-    <h2>Filter outlet</h2>
-    <label>Kategori
-      <select id="filter-kategori">
+    <h2>Filter jenis</h2>
+    <label>Jenis
+      <select id="filter-jenis">
         <option value="">semua</option>
-        <option value="retail">retail</option>
-        <option value="kafe">kafe</option>
+        <option value="kantor">kantor</option>
+        <option value="gudang">gudang</option>
+        <option value="outlet">outlet</option>
       </select>
     </label>
-    <label class="centang"><input id="mode-layar" type="checkbox"> Hanya muat outlet yang tampil di layar</label>
+    <label class="centang"><input id="mode-layar" type="checkbox"> Hanya muat lokasi yang tampil di layar</label>
 
-    <h2>Outlet terdekat</h2>
+    <h2>Lokasi terdekat</h2>
     <label class="centang"><input id="mode-terdekat" type="checkbox"> Klik peta untuk mencari</label>
     <label>Jumlah (n) <input id="jumlah-n" type="number" value="3" min="1" max="10"></label>
     <ul id="hasil-terdekat"></ul>
