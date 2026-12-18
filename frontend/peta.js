@@ -2,13 +2,10 @@
 
 const map = L.map("map").setView([-6.91, 107.63], 13);
 
-// 1. Dua peta dasar; pilihannya muncul di layer control
+// 1. Peta dasar OpenStreetMap
 const osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
-const terang = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-  attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-});
 
 // 2. Aturan warna dan ukuran (satu tempat, dipakai layer DAN legenda)
 const WARNA_KATEGORI = { retail: "#206baa", kafe: "#e09b1a" };
@@ -78,7 +75,7 @@ const layerOutlet = L.geoJSON(null, {
 
 // 6. Layer control: basemap (pilih satu) + overlay (boleh centang banyak)
 L.control.layers(
-  { "OpenStreetMap": osm, "Terang (CARTO)": terang },
+  { "OpenStreetMap": osm },
   { "Area layanan": layerArea, "Outlet": layerOutlet },
   { collapsed: false },
 ).addTo(map);
