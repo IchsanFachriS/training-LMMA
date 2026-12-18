@@ -1,0 +1,8 @@
+no,lng,lat,n,jenis,hasil_yang_diharapkan
+1,107.6098,-6.9147,3,,"Kantor Bandung 0 m; Gudang Timur 1690 m; Outlet Pasir Kaliki 1747 m"
+2,107.6098,-6.9147,2,gudang,"Gudang Timur 1690 m; Gudang Utara 3949 m"
+3,107.5600,-6.8800,1,,"Gudang Cimahi 2168 m"
+4,107.6700,-6.9300,3,,"Gudang Gedebage 2691 m; Kantor Cabang Buah Batu 4659 m; Outlet Selatan 6178 m"
+5,107.6250,-6.8700,4,outlet,"Hanya 3 baris karena outlet di tabel lokasi cuma 3: Outlet Dago Atas 1386 m; Outlet Pasir Kaliki 5198 m; Outlet Selatan 7820 m"
+6,107.6000,-6.9500,5,kantor,"Hanya 2 baris: Kantor Cabang Buah Batu 3454 m; Kantor Bandung 4051 m"
+7,107.6098,-6.9147,11,,"422 karena n lebih dari 10"

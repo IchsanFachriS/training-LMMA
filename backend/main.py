@@ -84,6 +84,39 @@ def lokasi_dalam_radius(
         return conn.execute(sql, params).fetchone()["fc"]
 
 
+## B. GET | `/api/lokasi/knn?lng=&lat=&n=
+@app.get("/api/lokasi/knn")
+def lokasi_terdekat(
+    lng: float = Query(ge=-180, le=180),
+    lat: float = Query(ge=-90, le=90),
+    n: int = Query(default=3, ge=1, le=10),
+    jenis: str | None = None,
+):
+    sql = """WITH titik AS (
+      SELECT ST_SetSRID(ST_MakePoint(%s, %s), 4326) AS g),
+        hasil AS (
+        SELECT l.id, l.nama, l.jenis, l.geom,
+        ROUND(ST_Distance(l.geom::geography, t.g::geography)) AS jarak_m,
+        row_number() OVER (ORDER BY l.geom <-> t.g) AS urutan
+      FROM lokasi l, titik t"""
+    params = [lng, lat]
+    sql += """
+      ORDER BY l.geom <-> t.g
+      LIMIT %s
+    )
+    SELECT json_build_object(
+    'type', 'FeatureCollection',
+    'features', COALESCE(json_agg(json_build_object(
+      'type', 'Feature',
+      'geometry', ST_AsGeoJSON(geom)::json,
+      'properties', json_build_object('id', id, 'nama', nama, 'jenis', jenis,
+      'urutan', urutan, 'jarak_m', jarak_m)
+    ) ORDER BY urutan), '[]'::json)) AS fc FROM hasil"""
+    params.append(n)
+    with get_conn() as conn:
+        return conn.execute(sql, params).fetchone()["fc"]
+
+
 @app.get("/api/lokasi/{lokasi_id}")
 def ambil_satu_lokasi(lokasi_id: int):
     """GET /api/lokasi/1 -> satu Feature, atau 404 jika tidak ada"""
@@ -271,6 +304,21 @@ def area_layanan_geojson():
           'jumlah_outlet', jumlah_outlet, 'total_omzet_jt', total_omzet_jt,
           'capaian_pct', capaian_pct)
       ) ORDER BY id), '[]'::json)) AS fc FROM v_area_ringkasan"""
+    with get_conn() as conn:
+        return conn.execute(sql).fetchone()["fc"]
+
+# No. 2 Dua Endpoint baru
+## A. GET | `/api/area-layanan/kinerja.geojson`
+@app.get("/api/area-layanan/kinerja.geojson")
+def area_layanan_kinerja():
+    sql = """SELECT json_build_object(
+      'type', 'FeatureCollection',
+      'features', COALESCE(json_agg(json_build_object(
+      'type', 'Feature', 'geometry', geometry,
+      'properties', json_build_object(
+        'id', id, 'area', area, 'luas_km2', luas_km2, 'jumlah_outlet', jumlah_outlet,
+        'rata_omzet_jt', rata_omzet_jt, 'label_point', label_point)
+      ) ORDER BY id), '[]'::json)) AS fc from v_area_kinerja"""
     with get_conn() as conn:
         return conn.execute(sql).fetchone()["fc"]
 

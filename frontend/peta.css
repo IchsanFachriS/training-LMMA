@@ -50,6 +50,34 @@ a { color: #a2d263; }
 #hasil-terdekat li:hover { color: #a2d263; }
 #request { font-size: 12px; white-space: pre-wrap; word-break: break-all; }
 
+.label-area {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #555;
+  border-radius: 4px;
+  color: #222;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 3px 6px;
+  box-shadow: none;
+}
+
+.label-area::before { display: none; }
+
+.item-ukuran {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.bulat-ukuran {
+  display: inline-block;
+  flex-shrink: 0;
+  background: #888;
+  border: 1px solid #555;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
 /* Minggu 7: halaman upload layer */
 #form-upload { display: grid; gap: 4px; }
 #form-upload input[type=text] {
