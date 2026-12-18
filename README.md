@@ -226,21 +226,86 @@ Catatan teknis:
 - GeoJSON menyimpan `[lng, lat]`, Leaflet memakai `(lat, lng)`. Tertukar = titik nyasar atau hasil bbox kosong.
 - Hasil uji KNN dari (107.6098, -6.9147), n=3: Outlet Riau 1482 m, Outlet Pasteur 3034 m, Outlet Dago 3310 m.
 
-### Melindungi koordinat: generalisasi dan raster tile
+### Melindungi koordinat: generalisasi
 
 Koordinat di response GeoJSON bisa dibaca siapa pun lewat DevTools (tab Network). Enkripsi di sisi klien tidak
 menyelesaikannya, karena peta butuh koordinat asli dan kuncinya ikut terkirim ke browser. Yang melindungi adalah
-**tidak mengirim koordinat presisi sama sekali**. Dua cara:
+**tidak mengirim koordinat presisi sama sekali**. Cara yang dikerjakan di kelas adalah generalisasi:
 
-1. **Generalisasi (dikerjakan peserta).** Jalankan `sql/06b_view_outlet_generalisasi.sql` sebagai postgres. VIEW
+**Generalisasi (dikerjakan peserta).** (Jika `00_setup_minggu4.sql` dijalankan ulang, VIEW ikut terhapus: jalankan lagi `06` lalu `06b`.) Jalankan `sql/06b_view_outlet_generalisasi.sql` sebagai postgres. VIEW
    `v_outlet_umum` membulatkan titik ke grid 0.001 derajat (sekitar 110 m) dengan `ST_SnapToGrid`.
    Endpoint `GET /api/outlet-umum.geojson` membaca view itu. Bentuk response sama dengan `/api/outlet.geojson`,
    hanya koordinatnya yang digeneralisasi. Mengubah 0.001 menjadi 0.0001 mempertajam hasil (sekitar 11 m).
-2. **Raster tile (demo trainer, sebagai pengenalan).** `GET /tiles/outlet/{z}/{x}/{y}.png` menggambar titik
-   outlet menjadi gambar PNG di server (`backend/tiles.py`, memakai Pillow). Browser hanya menerima gambar, jadi tidak
-   ada koordinat di response. Frontend cukup memakai `L.tileLayer(...)` sebagai pengganti `L.geoJSON`.
-   Bandingkan ketiganya di `peta_tile.html` (GeoJSON asli, GeoJSON digeneralisasi, raster tile).
+Bandingkan versi asli dan digeneralisasi di `peta_umum.html`.
 
 Batas raster tile: tidak ada popup atau klik langsung karena yang tampil hanya gambar, beban menggambar ada di
 server, dan orang masih bisa memperkirakan lokasi dari gambar (hanya sampai tingkat piksel pada zoom itu).
 Versi yang lebih lengkap (GeoServer/WMS, cache tile, login di depan tile) dibahas di Minggu 9 saat deployment.
+Cara lain hanya dibahas sebagai konsep, tanpa kode:
+
+- **Raster tile:** server menggambar titik menjadi gambar PNG, jadi browser tidak menerima koordinat. Popup dan klik
+  tidak langsung tersedia, dan beban menggambar ada di server.
+- **Vector tile (MVT):** server mengirim geometri yang dibulatkan ke grid tile. Cepat untuk data besar dan popup tetap
+  bisa, tetapi koordinatnya masih bisa dibaca, jadi bukan cara menyembunyikan koordinat.
+
+Versi lengkap (GeoServer/WMS, cache tile, login di depan layanan) dibahas di Minggu 9 saat deployment.
+
+## Yang bisa diamati
+
+1. Buka DevTools (F12) → tab **Network** → reload. Ada request `GET /api/lokasi` dengan status 200.
+2. Klik nama lokasi di panel kanan → request `GET /api/lokasi/{id}`, peta zoom ke lokasi itu.
+3. Klik tombol **Coba GET /api/lokasi/999** → status 404.
+4. Panel kanan selalu menampilkan method, URL, status, waktu, dan body response terakhir.
+
+## Batasan
+
+Contoh ini sengaja dibuat minimal untuk Minggu 1. Database, routing FastAPI yang lebih lengkap,
+validasi, CORS, dan deployment dibahas di minggu-minggu berikutnya.
+
+## Minggu 7: upload data spasial (GeoJSON dan Shapefile)
+
+Pengguna mengunggah file lewat form, backend membacanya dengan GeoPandas, mengubah koordinatnya ke EPSG:4326, lalu
+menyimpannya ke PostGIS sebagai layer baru yang langsung tampil di peta.
+
+**Persiapan.** Jalankan `sql/08_tabel_layer_upload.sql` sebagai postgres (membuat tabel `layer_upload` dan
+`fitur_upload`, lalu memberi hak ke `api_user`). Lalu pasang paket baru: `pip install -r requirements.txt`
+(menambah `geopandas` dan `python-multipart`).
+
+**Endpoint** (kode di `backend/layer.py`):
+
+| Method | URL | Fungsi |
+|--------|-----|--------|
+| POST | `/api/layer/upload` | Form `nama` + `file` (.geojson, .json, .zip). 201 jika berhasil |
+| GET | `/api/layer` | Daftar layer, terbaru di atas |
+| GET | `/api/layer/{id}.geojson` | Isi satu layer. 404 jika tidak ada |
+| DELETE | `/api/layer/{id}` | Hapus layer beserta fiturnya. 404 jika tidak ada |
+
+**Aturan validasi upload:**
+
+| Kondisi | Status |
+|---------|--------|
+| Ekstensi bukan .geojson / .json / .zip | 415 |
+| Ukuran file lebih dari 10 MB (isi zip setelah diekstrak lebih dari 50 MB) | 413 |
+| Isi file rusak, zip tidak valid, zip tanpa .shp, path zip tidak aman | 422 |
+| CRS tidak terbaca (Shapefile tanpa .prj) | 422 |
+| Tidak ada fitur, atau lebih dari 5000 fitur | 422 |
+| Field `nama` kosong | 422 |
+
+**Alur di server:** cek ekstensi, baca file (dibatasi ukuran), buat GeoDataFrame, cek CRS dan isi, `to_crs(4326)`,
+lalu dua INSERT dalam satu transaksi (layer, lalu semua fiturnya). Gagal di tengah berarti tidak ada yang tersimpan.
+
+**Halaman `frontend/layer.html`:** form upload, daftar layer (centang untuk tampil, tombol hapus), popup atribut.
+Pemeriksaan ekstensi dan ukuran juga dilakukan di browser agar pesannya cepat, tetapi server tetap memeriksa ulang.
+Nama layer dan atribut selalu masuk HTML lewat `esc()`.
+
+**Data contoh** (`data/upload_contoh/`): `taman_bandung.geojson` (poligon), `jalan_utama.geojson` (garis),
+`umkm_bandung_utm.zip` (Shapefile titik dalam EPSG:32748, jadi harus diubah ke 4326).
+**Data yang harus ditolak** (`data/upload_salah/`): `bukan_spasial.txt` (415), `rusak.geojson` (422),
+`tanpa_prj.zip` (422).
+
+**Yang bisa diamati:**
+
+1. Unggah `umkm_bandung_utm.zip`: daftar menampilkan `EPSG:32748`, tetapi titiknya tampil di Bandung (sudah diubah ke 4326).
+2. Di DevTools tab Network, lihat request `POST /api/layer/upload`: Content-Type `multipart/form-data` dengan boundary.
+3. Unggah tiap file di `upload_salah/` dan baca pesan errornya.
+4. Hapus layer, lalu cek di pgAdmin: baris di `fitur_upload` ikut hilang.

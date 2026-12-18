@@ -16,7 +16,7 @@ GRANT SELECT ON lokasi, outlet_bandung, area_layanan, v_outlet_geojson TO api_us
 -- 4. Uji (SET ROLE membuat sesi berjalan sebagai api_user)
 SET ROLE api_user;
 SELECT count(*) FROM lokasi;      -- berhasil
-DELETE FROM lokasi;               -- ERROR: permission denied for table lokasi
+INSERT INTO area_layanan (kode, nama, target) VALUES ('X', 'uji', 1);  -- ERROR: permission denied (api_user hanya SELECT)
 RESET ROLE;
 
 -- 5. Mencabut hak (REVOKE)

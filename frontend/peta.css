@@ -78,3 +78,46 @@ a { color: #a2d263; }
   border-radius: 50%;
   box-sizing: border-box;
 }
+/* Minggu 7: halaman upload layer */
+#form-upload { display: grid; gap: 4px; }
+#form-upload input[type=text] {
+  padding: 6px;
+  border: 1px solid #2b4560;
+  border-radius: 4px;
+  background: #13263a;
+  color: #e3ece8;
+}
+#form-upload input[type=file] { font-size: 12px; color: #e3ece8; }
+#form-upload button {
+  padding: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: #206baa;
+  color: #fff;
+  cursor: pointer;
+}
+#form-upload button:disabled { opacity: 0.6; cursor: wait; }
+#daftar-layer { list-style: none; padding: 0; margin: 0; }
+#daftar-layer li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  margin-bottom: 6px;
+  background: #13263a;
+  border-radius: 6px;
+  font-size: 13px;
+}
+#daftar-layer li.kosong { color: #8aa0b4; }
+#daftar-layer .info { flex: 1; }
+#daftar-layer i.warna { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+#daftar-layer button.hapus {
+  padding: 4px 8px;
+  border: 1px solid #c0392b;
+  border-radius: 4px;
+  background: transparent;
+  color: #ff9c9c;
+  cursor: pointer;
+}
+#daftar-layer button.hapus:hover { background: #c0392b; color: #fff; }
+.leaflet-popup-content table td { padding: 2px 6px 2px 0; font-size: 12px; }
