@@ -238,9 +238,11 @@ menyelesaikannya, karena peta butuh koordinat asli dan kuncinya ikut terkirim ke
    hanya koordinatnya yang digeneralisasi. Mengubah 0.001 menjadi 0.0001 mempertajam hasil (sekitar 11 m).
 Bandingkan versi asli dan digeneralisasi di `peta_umum.html`.
 
+<<<<<<<<< Temporary merge branch 1
 Batas raster tile: tidak ada popup atau klik langsung karena yang tampil hanya gambar, beban menggambar ada di
 server, dan orang masih bisa memperkirakan lokasi dari gambar (hanya sampai tingkat piksel pada zoom itu).
 Versi yang lebih lengkap (GeoServer/WMS, cache tile, login di depan tile) dibahas di Minggu 9 saat deployment.
+=========
 Cara lain hanya dibahas sebagai konsep, tanpa kode:
 
 - **Raster tile:** server menggambar titik menjadi gambar PNG, jadi browser tidak menerima koordinat. Popup dan klik
@@ -309,3 +311,4 @@ Nama layer dan atribut selalu masuk HTML lewat `esc()`.
 2. Di DevTools tab Network, lihat request `POST /api/layer/upload`: Content-Type `multipart/form-data` dengan boundary.
 3. Unggah tiap file di `upload_salah/` dan baca pesan errornya.
 4. Hapus layer, lalu cek di pgAdmin: baris di `fitur_upload` ikut hilang.
+>>>>>>>>> Temporary merge branch 2
