@@ -132,6 +132,18 @@ function periksaFile(file) {
   return null;
 }
 
+// Minggu 8: di server, balasan error bisa datang dari Nginx (halaman HTML), bukan dari FastAPI (JSON).
+// Contoh: file di atas batas client_max_body_size dijawab Nginx dengan 413 berupa HTML.
+async function bacaJson(res) {
+  const teks = await res.text();
+  try {
+    return JSON.parse(teks);
+  } catch {
+    const pesan = res.status === 413 ? "File terlalu besar untuk server" : "Balasan server bukan JSON";
+    return { detail: `${pesan} (${res.status} ${res.statusText})` };
+  }
+}
+
 document.getElementById("form-upload").onsubmit = async (e) => {
   e.preventDefault();
   const file = document.getElementById("berkas").files[0];
@@ -151,7 +163,7 @@ document.getElementById("form-upload").onsubmit = async (e) => {
   try {
     const res = await fetch("/api/layer/upload", { method: "POST", body: isi });
     catatRequest("POST", "/api/layer/upload", res);
-    const data = await res.json();
+    const data = await bacaJson(res);
     if (!res.ok) {
       // FastAPI: {"detail": "teks"} atau {"detail": [ {msg: ...} ]} untuk 422 dari validasi form
       const detail = Array.isArray(data.detail) ? data.detail.map((d) => d.msg).join("; ") : data.detail;

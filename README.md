@@ -284,3 +284,25 @@ Setelah itu ganti password `api_user` dengan `ALTER ROLE`, lalu tulis password y
 
 Melihat aplikasi dari laptop tanpa membuka port 8000: `ssh -L 8000:127.0.0.1:8000 NAMA_USER@IP-SERVER`,
 lalu buka http://localhost:8000.
+
+## Minggu 8 Sesi 2: online dengan systemd, Nginx, domain, dan HTTPS
+
+```
+Browser ──https──> Nginx :443 ──http──> uvicorn 127.0.0.1:8000 ──> PostgreSQL/PostGIS localhost:5432
+                   (ufw: 22, 80, 443)    (systemd: webgis.service)
+```
+
+File baru di `deploy/`:
+
+| File | Dipasang ke | Isi |
+|------|-------------|-----|
+| `webgis.service` | `/etc/systemd/system/` | uvicorn 2 worker di 127.0.0.1:8000, `Restart=always` |
+| `nginx-webgis.conf` | `/etc/nginx/sites-available/webgis` | reverse proxy, `client_max_body_size 12M`, log terpisah |
+| `update.sh` | dijalankan di server | `git pull`, `pip install`, restart, cek 200 |
+| `backup.sh` | dijalankan di server | `pg_dump -Fc` ke `~/backup`, simpan 7 file terakhir |
+
+Perubahan kode: `frontend/layer.js` membaca balasan upload lewat `bacaJson()`. Di belakang Nginx, error bisa berupa
+halaman HTML (contoh: 413 dari Nginx). Tanpa fungsi ini, pesan yang muncul adalah `Unexpected token '<'`.
+
+HTTPS: `sudo certbot --nginx -d DOMAIN_KAMU`, diperpanjang otomatis oleh timer certbot (uji: `certbot renew --dry-run`).
+Update manual sekarang, otomatis lewat CI/CD di Minggu 9.
