@@ -264,3 +264,23 @@ Nama layer dan atribut selalu masuk HTML lewat `esc()`.
 2. Di DevTools tab Network, lihat request `POST /api/layer/upload`: Content-Type `multipart/form-data` dengan boundary.
 3. Unggah tiap file di `upload_salah/` dan baca pesan errornya.
 4. Hapus layer, lalu cek di pgAdmin: baris di `fitur_upload` ikut hilang.
+
+## Minggu 8 Sesi 1: menyiapkan server (VPS)
+
+Aplikasi dipindah dari laptop ke VPS Ubuntu 24.04. Langkah lengkap ada di `handson/HANDSON_MINGGU8.md`.
+
+| Langkah | Perintah inti | Kenapa |
+|---------|---------------|--------|
+| User biasa + sudo | `adduser`, `usermod -aG sudo` | tidak bekerja sebagai root |
+| SSH key | `ssh-keygen`, `ssh-copy-id` | login tanpa password server |
+| Tutup login password dan root | `PasswordAuthentication no`, `PermitRootLogin no` | tebak password tidak berguna |
+| Firewall | `ufw allow OpenSSH`, `ufw enable` | hanya port yang perlu yang terbuka |
+| Paket | `apt install python3-venv git postgresql postgis` | runtime aplikasi |
+| Database | `sudo -u postgres psql -d training_lmma < sql/...` | skrip Minggu 4 sampai 7 berurutan |
+| Aplikasi | `uvicorn main:app --host 127.0.0.1 --port 8000` | hanya bisa diakses dari dalam server |
+
+Urutan skrip SQL di server baru: `00, 01, 02, 03, 04, 06, 06b, 08`. Satu `ERROR` di `01` adalah uji DCL yang disengaja.
+Setelah itu ganti password `api_user` dengan `ALTER ROLE`, lalu tulis password yang sama di `backend/.env` (`chmod 600`).
+
+Melihat aplikasi dari laptop tanpa membuka port 8000: `ssh -L 8000:127.0.0.1:8000 NAMA_USER@IP-SERVER`,
+lalu buka http://localhost:8000.
