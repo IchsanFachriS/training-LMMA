@@ -401,6 +401,12 @@ sudo -u postgres psql -d training_lmma_uji -c "SELECT count(*) FROM layer_upload
 sudo -u postgres dropdb training_lmma_uji
 ```
 
+Simpan salinan di luar server (jalankan **di laptop**, memakai SSH key yang sama):
+
+```bash
+scp NAMA_USER@IP-SERVER:~/backup/*.dump .
+```
+
 ### 20. Baca log saat ada masalah
 
 | Yang dicari | Perintah |
