@@ -77,8 +77,12 @@ kalau ada yang salah kamu tidak terkunci di luar.
 
 ```bash
 # di server, sebagai ubuntu
-sudo nano /etc/ssh/sshd_config.d/99-keamanan.conf
+sudo nano /etc/ssh/sshd_config.d/00-keamanan.conf
 ```
+
+Nama file diawali `00` dengan sengaja. SSH membaca file di folder ini urut abjad dan memakai nilai **pertama** yang
+ditemukan. Banyak VPS sudah punya `50-cloud-init.conf` berisi `PasswordAuthentication yes`; kalau file kita bernama
+`99-...`, pengaturan kita kalah dan login password tetap terbuka.
 
 Isi file:
 
@@ -89,9 +93,10 @@ PermitRootLogin no
 
 ```bash
 sudo sshd -t && sudo systemctl restart ssh
+sudo sshd -T | grep -Ei "passwordauthentication|permitrootlogin"
 ```
 
-**Cek:** dari terminal baru di laptop, `ssh root@IP-SERVER` ditolak (`Permission denied (publickey)`), sedangkan
+**Cek:** perintah terakhir menampilkan `passwordauthentication no` dan `permitrootlogin no`. Lalu dari terminal baru di laptop, `ssh root@IP-SERVER` ditolak (`Permission denied (publickey)`), sedangkan
 `ssh ubuntu@IP-SERVER` tetap bisa masuk.
 
 ### 5. Nyalakan firewall
