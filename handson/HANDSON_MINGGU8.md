@@ -62,7 +62,6 @@ ssh-keygen -t ed25519 -C "laptop-kamu"
 
 # macOS / Linux: salin kunci publik ke server
 ssh-copy-id ubuntu@IP-SERVER
-
 ```
 
 Windows tidak punya `ssh-copy-id`. Pakai perintah di bawah (satu baris), sesuai jenis terminalnya:
