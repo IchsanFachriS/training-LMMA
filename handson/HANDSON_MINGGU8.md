@@ -63,7 +63,17 @@ ssh-keygen -t ed25519 -C "laptop-kamu"
 # macOS / Linux: salin kunci publik ke server
 ssh-copy-id ubuntu@IP-SERVER
 
-# Windows PowerShell (tidak ada ssh-copy-id):
+```
+
+Windows tidak punya `ssh-copy-id`. Pakai perintah di bawah (satu baris), sesuai jenis terminalnya:
+
+```bat
+:: Command Prompt (prompt: C:\Users\nama>)
+type %USERPROFILE%\.ssh\id_ed25519.pub | ssh ubuntu@IP-SERVER "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+```
+
+```powershell
+# PowerShell (prompt: PS C:\Users\nama>)
 type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh ubuntu@IP-SERVER "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
 ```
 
