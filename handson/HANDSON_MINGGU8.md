@@ -3,15 +3,16 @@
 Tujuan: aplikasi WebGIS yang selama ini jalan di `http://localhost:8000` dipindah ke VPS, lalu bisa dibuka siapa saja lewat
 `https://DOMAIN_KAMU`. Kerjakan berurutan. Setiap langkah punya **Cek** supaya kamu tahu langkah itu sudah benar sebelum lanjut.
 
-Ganti tiga penanda ini dengan milikmu di semua perintah:
+Ganti dua penanda ini dengan milikmu di semua perintah:
 
 | Penanda | Contoh | Dari mana |
 |---------|--------|-----------|
 | `IP-SERVER` | `103.150.10.20` | Panel penyedia VPS |
-| `NAMA_USER` | `ratna` | User baru yang dibuat di langkah 2 |
 | `DOMAIN_KAMU` | `webgis.namadomain.id` | Domain yang sudah dibeli (Sesi 2) |
 
-Asumsi server: **Ubuntu 24.04**, RAM minimal **2 GB** (memasang GeoPandas butuh memori), akses root dari penyedia VPS.
+Asumsi server: **Ubuntu 24.04**, RAM minimal **2 GB** (memasang GeoPandas butuh memori). Penyedia VPS memberi user
+`ubuntu` (sudah punya hak `sudo`) beserta password-nya di panel. Kalau penyedia VPS-mu memberi nama user lain,
+ganti kata `ubuntu` di semua perintah dan di `deploy/webgis.service`.
 
 Perintah ditulis di dua tempat, perhatikan awal blok kodenya:
 
@@ -22,49 +23,51 @@ Perintah ditulis di dua tempat, perhatikan awal blok kodenya:
 
 ## Sesi 1: Menyiapkan server dan menjalankan aplikasi
 
-### 1. Masuk pertama kali sebagai root
+### 1. Masuk pertama kali sebagai ubuntu
 
 ```bash
 # di laptop
-ssh root@IP-SERVER
+ssh ubuntu@IP-SERVER
 ```
 
-Ketik `yes` saat ditanya fingerprint, lalu password root dari penyedia VPS.
+Ketik `yes` saat ditanya fingerprint, lalu password dari panel penyedia VPS. Saat mengetik password **tidak muncul
+apa-apa** di layar, itu normal. Paling aman: salin password dari panel, tempel (Cmd+V / klik kanan), lalu Enter.
 
 ```bash
 # di server
-apt update && apt upgrade -y
-timedatectl set-timezone Asia/Jakarta
+sudo apt update && sudo apt upgrade -y
+sudo timedatectl set-timezone Asia/Jakarta
 ```
 
-**Cek:** `date` menampilkan jam WIB, dan `lsb_release -a` menampilkan Ubuntu 24.04.
+**Cek:** prompt berubah menjadi `ubuntu@...`, `date` menampilkan jam WIB, dan `lsb_release -a` menampilkan Ubuntu 24.04.
 
-### 2. Buat user biasa dengan hak sudo
+### 2. Pastikan user ubuntu punya hak sudo
 
-Bekerja sebagai `root` terus-menerus berbahaya: satu perintah salah bisa merusak seluruh server.
+Kita tidak bekerja sebagai `root`. User `ubuntu` adalah user biasa: perintah admin harus diawali `sudo`, jadi kita
+selalu sadar saat sedang mengubah sistem, dan satu salah ketik tidak langsung merusak server.
 
 ```bash
-# di server (masih root)
-adduser NAMA_USER            # isi password, sisanya boleh Enter
-usermod -aG sudo NAMA_USER
+# di server
+groups
+sudo whoami
 ```
 
-**Cek:** `groups NAMA_USER` menampilkan `sudo`.
+**Cek:** `groups` memuat `sudo`, dan `sudo whoami` menjawab `root`.
 
 ### 3. Pasang SSH key dari laptop
 
 ```bash
 # di laptop: buat kunci (sekali saja). Tekan Enter untuk lokasi bawaan, boleh isi passphrase
-ssh-keygen -t ed25519 -C "laptop-ratna"
+ssh-keygen -t ed25519 -C "laptop-kamu"
 
 # macOS / Linux: salin kunci publik ke server
-ssh-copy-id NAMA_USER@IP-SERVER
+ssh-copy-id ubuntu@IP-SERVER
 
 # Windows PowerShell (tidak ada ssh-copy-id):
-type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh NAMA_USER@IP-SERVER "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
+type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh ubuntu@IP-SERVER "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
 ```
 
-**Cek:** buka terminal baru, jalankan `ssh NAMA_USER@IP-SERVER`. Kamu masuk **tanpa ditanya password server**
+**Cek:** buka terminal baru, jalankan `ssh ubuntu@IP-SERVER`. Kamu masuk **tanpa ditanya password server**
 (paling-paling ditanya passphrase kunci). Kalau masih ditanya password server, kuncinya belum terpasang.
 
 ### 4. Matikan login password dan login root
@@ -73,7 +76,7 @@ Lakukan ini **hanya setelah langkah 3 berhasil**. Biarkan satu terminal tetap lo
 kalau ada yang salah kamu tidak terkunci di luar.
 
 ```bash
-# di server, sebagai NAMA_USER
+# di server, sebagai ubuntu
 sudo nano /etc/ssh/sshd_config.d/99-keamanan.conf
 ```
 
@@ -89,7 +92,7 @@ sudo sshd -t && sudo systemctl restart ssh
 ```
 
 **Cek:** dari terminal baru di laptop, `ssh root@IP-SERVER` ditolak (`Permission denied (publickey)`), sedangkan
-`ssh NAMA_USER@IP-SERVER` tetap bisa masuk.
+`ssh ubuntu@IP-SERVER` tetap bisa masuk.
 
 ### 5. Nyalakan firewall
 
@@ -219,7 +222,7 @@ lewat koneksi SSH yang sudah aman.
 
 ```bash
 # di laptop (terminal baru), biarkan terbuka
-ssh -L 8000:127.0.0.1:8000 NAMA_USER@IP-SERVER
+ssh -L 8000:127.0.0.1:8000 ubuntu@IP-SERVER
 ```
 
 Buka http://localhost:8000/peta.html dan http://localhost:8000/layer.html di browser laptop.
@@ -237,6 +240,7 @@ Hentikan uvicorn dengan `Ctrl+C`. Di Sesi 2, aplikasi dijalankan oleh systemd da
 
 | Pesan | Penyebab | Solusi |
 |-------|----------|--------|
+| `Permission denied (publickey,password)` saat login pertama | Username atau password salah | Pakai `ubuntu`, bukan `root`; tempel password dari panel; kalau tetap gagal, reset password di panel |
 | `Permission denied (publickey)` | Kunci belum terpasang, atau login password sudah dimatikan | Masuk lewat konsol web penyedia VPS, cek `~/.ssh/authorized_keys` |
 | `Connection timed out` saat ssh | IP salah, VPS mati, atau `ufw enable` sebelum `allow OpenSSH` | Pakai konsol web penyedia VPS, jalankan `sudo ufw allow OpenSSH` |
 | `Peer authentication failed for user "postgres"` | `psql -U postgres` dari user biasa | Pakai `sudo -u postgres psql ...` |

@@ -271,7 +271,7 @@ Aplikasi dipindah dari laptop ke VPS Ubuntu 24.04. Langkah lengkap ada di `hands
 
 | Langkah | Perintah inti | Kenapa |
 |---------|---------------|--------|
-| User biasa + sudo | `adduser`, `usermod -aG sudo` | tidak bekerja sebagai root |
+| User `ubuntu` + sudo | bawaan penyedia VPS, cek dengan `groups` | tidak bekerja sebagai root |
 | SSH key | `ssh-keygen`, `ssh-copy-id` | login tanpa password server |
 | Tutup login password dan root | `PasswordAuthentication no`, `PermitRootLogin no` | tebak password tidak berguna |
 | Firewall | `ufw allow OpenSSH`, `ufw enable` | hanya port yang perlu yang terbuka |
@@ -282,5 +282,5 @@ Aplikasi dipindah dari laptop ke VPS Ubuntu 24.04. Langkah lengkap ada di `hands
 Urutan skrip SQL di server baru: `00, 01, 02, 03, 04, 06, 06b, 08`. Satu `ERROR` di `01` adalah uji DCL yang disengaja.
 Setelah itu ganti password `api_user` dengan `ALTER ROLE`, lalu tulis password yang sama di `backend/.env` (`chmod 600`).
 
-Melihat aplikasi dari laptop tanpa membuka port 8000: `ssh -L 8000:127.0.0.1:8000 NAMA_USER@IP-SERVER`,
+Melihat aplikasi dari laptop tanpa membuka port 8000: `ssh -L 8000:127.0.0.1:8000 ubuntu@IP-SERVER`,
 lalu buka http://localhost:8000.
