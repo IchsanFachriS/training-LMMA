@@ -275,7 +275,6 @@ saat server boot, dan menghidupkannya lagi kalau mati.
 
 ```bash
 # di server, dari ~/training-lmma
-sed -i "s/NAMA_USER/$USER/g" deploy/webgis.service
 sudo cp deploy/webgis.service /etc/systemd/system/webgis.service
 sudo systemctl daemon-reload
 sudo systemctl enable --now webgis
@@ -408,7 +407,7 @@ sudo -u postgres dropdb training_lmma_uji
 Simpan salinan di luar server (jalankan **di laptop**, memakai SSH key yang sama):
 
 ```bash
-scp NAMA_USER@IP-SERVER:~/backup/*.dump .
+scp ubuntu@IP-SERVER:~/backup/*.dump .
 ```
 
 ### 20. Baca log saat ada masalah
@@ -435,4 +434,4 @@ scp NAMA_USER@IP-SERVER:~/backup/*.dump .
 | Browser tidak bisa membuka `http://IP-SERVER` | Port 80 belum dibuka | `sudo ufw allow 'Nginx Full'` |
 | `nslookup` belum menampilkan IP | DNS belum menyebar | Tunggu, cek ejaan record A |
 | certbot gagal `Timeout during connect` / `NXDOMAIN` | Domain belum mengarah ke server, atau port 80 tertutup | Pastikan langkah 17 dan `ufw` beres, ulangi certbot |
-| `status=203/EXEC` di systemd | Path `ExecStart` salah (NAMA_USER belum diganti) | `sudo nano /etc/systemd/system/webgis.service`, `daemon-reload`, restart |
+| `status=203/EXEC` di systemd | Path `ExecStart` salah (user server bukan `ubuntu`, tetapi file service belum diganti) | `sudo nano /etc/systemd/system/webgis.service`, `daemon-reload`, restart |

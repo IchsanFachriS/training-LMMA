@@ -1,6 +1,6 @@
 # /etc/systemd/system/webgis.service
 # Menjalankan FastAPI (uvicorn) sebagai layanan: nyala saat boot, hidup lagi kalau mati.
-# Ganti NAMA_USER dengan user server kamu:  sed -i "s/NAMA_USER/$USER/g" deploy/webgis.service
+# User server: ubuntu. Kalau user-mu lain, ganti semua kata ubuntu di file ini.
 
 [Unit]
 Description=WebGIS LMMA (FastAPI + Uvicorn)
@@ -8,12 +8,12 @@ After=network.target postgresql.service
 Wants=postgresql.service
 
 [Service]
-User=NAMA_USER
-Group=NAMA_USER
+User=ubuntu
+Group=ubuntu
 # .env dibaca dari folder kerja ini (load_dotenv di db.py)
-WorkingDirectory=/home/NAMA_USER/training-lmma/backend
+WorkingDirectory=/home/ubuntu/training-lmma/backend
 # 127.0.0.1: hanya bisa diakses dari dalam server, publik masuk lewat Nginx
-ExecStart=/home/NAMA_USER/training-lmma/backend/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 2
+ExecStart=/home/ubuntu/training-lmma/backend/venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 --workers 2
 Restart=always
 RestartSec=3
 
