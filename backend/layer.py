@@ -6,10 +6,11 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 import geopandas as gpd
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from psycopg.types.json import Jsonb
 
 from db import get_conn
+from kunci import wajib_kunci
 
 router = APIRouter(prefix="/api/layer", tags=["layer"])
 
@@ -78,7 +79,7 @@ def siapkan_gdf(gdf: gpd.GeoDataFrame) -> tuple[gpd.GeoDataFrame, int | None]:
     return gdf.to_crs(4326), epsg_asal
 
 
-@router.post("/upload", status_code=201)
+@router.post("/upload", status_code=201, dependencies=[Depends(wajib_kunci)])
 async def upload_layer(
     file: UploadFile = File(...),
     nama: str = Form(..., min_length=1, max_length=100),
@@ -145,7 +146,7 @@ def layer_geojson(layer_id: int):
         ).fetchone()["fc"]
 
 
-@router.delete("/{layer_id}")
+@router.delete("/{layer_id}", dependencies=[Depends(wajib_kunci)])
 def hapus_layer(layer_id: int):
     """Hapus layer. Fiturnya ikut terhapus (ON DELETE CASCADE)."""
     with get_conn() as conn:

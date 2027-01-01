@@ -88,3 +88,7 @@ button {
 #form-radius .centang { display: flex; gap: 6px; align-items: center; }
 #hasil-radius { list-style: none; padding: 0; margin: 0; font-size: 13px; }
 #hasil-radius li { padding: 6px 8px; margin-bottom: 4px; background: #13263a; border-radius: 6px; }
+
+/* Minggu 9 Sesi 2: kunci akses */
+#panel label:has(#kunci) { display: grid; gap: 3px; font-size: 13px; }
+#kunci { padding: 6px 8px; border: 1px solid #206baa; border-radius: 6px; background: #13263a; color: #e3ece8; }

@@ -1,0 +1,65 @@
+name: CI/CD
+
+# Kapan dijalankan: setiap push ke branch ini, atau lewat tombol "Run workflow"
+on:
+  push:
+    branches: [minggu-9-sesi-2]
+  pull_request:
+  workflow_dispatch:
+
+# Workflow ini hanya perlu membaca kode
+permissions:
+  contents: read
+
+jobs:
+  # CI: pasang semuanya di komputer GitHub yang kosong, lalu jalankan tes
+  tes:
+    runs-on: ubuntu-24.04
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: training_lmma
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres -d training_lmma" --health-interval 5s --health-retries 20
+    env:
+      PGPASSWORD: postgres
+      DATABASE_URL: postgresql://api_user:ganti_password_ini@localhost:5432/training_lmma
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v7
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Pasang library
+        run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+
+      - name: Siapkan database
+        run: for f in sql/*.sql; do psql -q -h localhost -U postgres -d training_lmma -f "$f"; done
+
+      - name: Jalankan tes
+        working-directory: backend
+        run: python -m pytest -v
+
+  # CD: kalau tes lulus, perintahkan server memperbarui diri
+  deploy:
+    needs: tes
+    if: github.event_name != 'pull_request' && vars.DEPLOY_AKTIF == 'ya'
+    runs-on: ubuntu-24.04
+    concurrency: deploy
+    steps:
+      - name: Siapkan kunci SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519
+
+      - name: Perbarui server
+        run: ssh ubuntu@${{ secrets.SSH_HOST }} "bash ~/training-lmma/deploy/update.sh"

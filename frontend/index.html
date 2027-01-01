@@ -14,6 +14,11 @@
     <h1>WebGIS LMMA</h1>
     <p class="petunjuk"><a href="peta.html">Buka peta tematik (Minggu 6)</a></p>
 
+    <h2>Kunci akses</h2>
+    <label>Untuk menambah, mengubah, dan menghapus
+      <input type="password" id="kunci" autocomplete="off" placeholder="isi kunci dari pengelola">
+    </label>
+
     <h2>Daftar lokasi</h2>
     <ul id="daftar"></ul>
     <button id="tombol-404">Coba GET /api/lokasi/999</button>
@@ -50,6 +55,7 @@
   </aside>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="kunci.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

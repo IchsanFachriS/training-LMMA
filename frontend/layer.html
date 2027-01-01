@@ -15,6 +15,11 @@
     <h1>Upload Layer</h1>
     <p id="status">Pilih file GeoJSON atau Shapefile (.zip).</p>
 
+    <h2>Kunci akses</h2>
+    <label>Untuk menambah, mengubah, dan menghapus
+      <input type="password" id="kunci" autocomplete="off" placeholder="isi kunci dari pengelola">
+    </label>
+
     <h2>Tambah layer</h2>
     <form id="form-upload">
       <label>Nama layer
@@ -36,6 +41,7 @@
   </aside>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="kunci.js"></script>
   <script src="layer.js"></script>
 </body>
 </html>

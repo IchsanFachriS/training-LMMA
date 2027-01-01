@@ -1,0 +1,5 @@
+# /etc/sudoers.d/webgis
+# User ubuntu boleh menjalankan dua perintah ini tanpa mengetik password,
+# karena GitHub Actions dan cron tidak bisa mengetik password.
+ubuntu ALL=(root) NOPASSWD: /usr/bin/systemctl restart webgis
+ubuntu ALL=(postgres) NOPASSWD: /usr/bin/pg_dump -Fc training_lmma

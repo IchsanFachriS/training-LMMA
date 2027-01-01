@@ -3,11 +3,12 @@ from pathlib import Path
 from typing import Literal
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from db import get_conn
+from kunci import wajib_kunci
 from layer import router as layer_router
 from tile import router as tile_router
 
@@ -17,6 +18,17 @@ FRONTEND_DIR = BASE_DIR.parent / "frontend"
 app = FastAPI(title="WebGIS LMMA Indonesia")
 app.include_router(layer_router)  # Minggu 7: upload data spasial
 app.include_router(tile_router)   # Minggu 9: raster tile dan vector tile
+
+
+@app.get("/api/health")
+def cek_kesehatan():
+    """Minggu 9 Sesi 2: 200 kalau aplikasi hidup DAN database bisa dihubungi, selain itu 503."""
+    try:
+        with get_conn() as conn:
+            conn.execute("SELECT 1")
+    except psycopg.Error:
+        raise HTTPException(503, "Database tidak bisa dihubungi")
+    return {"status": "ok"}
 
 
 class LokasiIn(BaseModel):
@@ -102,7 +114,7 @@ def ambil_satu_lokasi(lokasi_id: int):
     return row["f"]
 
 
-@app.post("/api/lokasi", status_code=201)
+@app.post("/api/lokasi", status_code=201, dependencies=[Depends(wajib_kunci)])
 def tambah_lokasi(data: LokasiIn):
     """POST /api/lokasi -> 201 + Feature baru (disimpan permanen di database)
     Body: {"nama": "...", "jenis": "gudang", "kapasitas": 100, "lng": 107.63, "lat": -6.91}
@@ -116,7 +128,7 @@ def tambah_lokasi(data: LokasiIn):
     return ambil_satu_lokasi(lokasi_id)
 
 
-@app.put("/api/lokasi/{lokasi_id}")
+@app.put("/api/lokasi/{lokasi_id}", dependencies=[Depends(wajib_kunci)])
 def ubah_lokasi(lokasi_id: int, data: LokasiIn):
     """PUT /api/lokasi/1 -> 200 + Feature setelah diubah, atau 404 jika id tidak ada
     PUT mengganti SEMUA field, jadi body harus lengkap seperti POST.
@@ -134,7 +146,7 @@ def ubah_lokasi(lokasi_id: int, data: LokasiIn):
     return ambil_satu_lokasi(lokasi_id)
 
 
-@app.delete("/api/lokasi/{lokasi_id}", status_code=204)
+@app.delete("/api/lokasi/{lokasi_id}", status_code=204, dependencies=[Depends(wajib_kunci)])
 def hapus_lokasi(lokasi_id: int):
     """DELETE /api/lokasi/1 -> 204 (tanpa body), 404 jika id tidak ada,
     409 jika lokasi masih dipakai tabel lain (foreign key).

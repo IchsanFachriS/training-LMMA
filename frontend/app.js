@@ -16,9 +16,10 @@ const layerLokasi = L.geoJSON(null, {
 // 2. Fungsi kecil untuk mengirim request dan mencatat hasilnya di panel
 async function kirimRequest(method, url, data) {
   const mulai = performance.now();
-  const opsi = { method };
+  const opsi = { method, headers: {} };
+  if (method !== "GET") Object.assign(opsi.headers, headerKunci());   // Minggu 9: kunci untuk POST, PUT, DELETE
   if (data !== undefined) {
-    opsi.headers = { "Content-Type": "application/json" };
+    opsi.headers["Content-Type"] = "application/json";
     opsi.body = JSON.stringify(data);
   }
   const res = await fetch(url, opsi);

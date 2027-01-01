@@ -78,9 +78,9 @@ async function hapusLayer(id) {
   if (!confirm(`Hapus layer "${layer?.nama}"? Data di database ikut terhapus.`)) return;
   const url = `/api/layer/${id}`;
   try {
-    const res = await fetch(url, { method: "DELETE" });
+    const res = await fetch(url, { method: "DELETE", headers: headerKunci() });
     catatRequest("DELETE", url, res);
-    if (!res.ok) throw new Error(`Gagal menghapus (${res.status})`);
+    if (!res.ok) throw new Error(`Gagal menghapus (${res.status}): ${(await bacaJson(res)).detail}`);
     sembunyikanLayer(id);
     tampilkanStatus(`Layer "${layer?.nama}" dihapus.`);
     await muatDaftar();
@@ -161,7 +161,7 @@ document.getElementById("form-upload").onsubmit = async (e) => {
   tombol.disabled = true;
   tampilkanStatus("Mengunggah...");
   try {
-    const res = await fetch("/api/layer/upload", { method: "POST", body: isi });
+    const res = await fetch("/api/layer/upload", { method: "POST", headers: headerKunci(), body: isi });
     catatRequest("POST", "/api/layer/upload", res);
     const data = await bacaJson(res);
     if (!res.ok) {
