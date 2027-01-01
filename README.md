@@ -306,3 +306,19 @@ halaman HTML (contoh: 413 dari Nginx). Tanpa fungsi ini, pesan yang muncul adala
 
 HTTPS: `sudo certbot --nginx -d DOMAIN_KAMU`, diperpanjang otomatis oleh timer certbot (uji: `certbot renew --dry-run`).
 Update manual sekarang, otomatis lewat CI/CD di Minggu 9.
+
+## Minggu 9 Sesi 1: raster tile dan vector tile
+
+Langkah lengkap ada di `handson/HANDSON_MINGGU9.md`. Siapkan data: jalankan `sql/09_titik_ramai.sql` sebagai postgres
+(50.000 titik acak), lalu `pip install -r requirements.txt` (menambah `pillow`).
+
+| URL | Yang dikirim | Halaman |
+|-----|--------------|---------|
+| `/api/titik-ramai.geojson` | semua titik sekaligus (pembanding) | `tile.html` |
+| `/tile/raster/{z}/{x}/{y}.png` | gambar PNG 256 x 256 | `tile.html` (Leaflet) |
+| `/tile/vektor/{z}/{x}/{y}.mvt` | potongan data per kotak | `tile_vektor.html` (MapLibre) |
+
+Kode di `backend/tile.py`. Tile di luar peta atau di atas zoom 16 dijawab 404. Raster tile tidak memuat angka koordinat, tetapi
+posisi masih bisa diperkirakan dari gambarnya, karena itu zoom dibatasi. Vector tile tetap membawa koordinat dan atribut.
+
+Cache di server: `deploy/nginx-tile-cache.conf` dan `deploy/nginx-tile-lokasi.conf`, tile disimpan 1 jam.
