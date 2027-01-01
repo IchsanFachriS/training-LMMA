@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoJSON vs Raster Tile</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="peta.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside id="panel">
+    <h1>GeoJSON vs Raster Tile</h1>
+    <p id="status">Pilih cara memuat 50.000 titik.</p>
+
+    <h2>Cara memuat</h2>
+    <label class="centang"><input type="radio" name="cara" value="raster"> Raster tile (gambar PNG)</label>
+    <label class="centang"><input type="radio" name="cara" value="geojson"> GeoJSON sekaligus (8 MB, sabar)</label>
+    <label class="centang"><input type="checkbox" id="garis-tile"> Tampilkan batas dan alamat tile</label>
+
+    <h2>Yang diunduh</h2>
+    <pre id="ukuran">-</pre>
+
+    <h2>Contoh request</h2>
+    <pre id="request">-</pre>
+
+    <p class="petunjuk"><a href="tile_vektor.html">Lanjut: vector tile (bisa diklik)</a></p>
+    <p class="petunjuk"><a href="peta.html">Kembali ke peta tematik</a></p>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="ukur.js"></script>
+  <script src="tile.js"></script>
+</body>
+</html>

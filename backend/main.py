@@ -9,12 +9,14 @@ from pydantic import BaseModel, Field
 
 from db import get_conn
 from layer import router as layer_router
+from tile import router as tile_router
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR.parent / "frontend"
 
 app = FastAPI(title="WebGIS LMMA Indonesia")
 app.include_router(layer_router)  # Minggu 7: upload data spasial
+app.include_router(tile_router)   # Minggu 9: raster tile dan vector tile
 
 
 class LokasiIn(BaseModel):

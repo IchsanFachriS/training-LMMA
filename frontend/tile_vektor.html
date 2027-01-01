@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vector Tile</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="peta.css">
+</head>
+<body>
+  <div id="map"></div>
+
+  <aside id="panel">
+    <h1>Vector Tile</h1>
+    <p id="status">Klik sebuah titik untuk melihat datanya.</p>
+
+    <h2>Tampilkan kategori</h2>
+    <label>Kategori
+      <select id="filter-kategori">
+        <option value="">semua</option>
+        <option value="retail">retail</option>
+        <option value="kafe">kafe</option>
+        <option value="gudang">gudang</option>
+      </select>
+    </label>
+
+    <h2>Cek sendiri</h2>
+    <p class="petunjuk">Tekan F12, buka tab Network, lalu ketik <b>mvt</b> di kotak filter.
+      Ganti kategori di atas: petanya berubah tanpa request baru.</p>
+
+    <p class="petunjuk"><a href="tile.html">Kembali: GeoJSON vs raster tile</a></p>
+  </aside>
+
+  <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+  <script src="tile_vektor.js"></script>
+</body>
+</html>

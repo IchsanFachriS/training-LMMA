@@ -93,3 +93,8 @@ a { color: #a2d263; }
 }
 #daftar-layer button.hapus:hover { background: #c0392b; color: #fff; }
 .leaflet-popup-content table td { padding: 2px 6px 2px 0; font-size: 12px; }
+
+/* Minggu 9: batas dan alamat tile */
+.garis-tile { border: 2px dashed #c0392b; }
+.garis-tile span { background: #c0392b; color: #fff; font: bold 14px monospace; padding: 3px 6px; }
+.maplibregl-popup-content { color: #0b1726; font-size: 13px; padding-right: 26px; }
