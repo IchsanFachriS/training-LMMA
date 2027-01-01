@@ -110,7 +110,7 @@ curl -s -o /dev/null -D - https://DOMAIN_KAMU/tile/raster/12/3272/2126.png | gre
 
 **Cek:** yang pertama `X-Cache: MISS` (baru dibuat), yang kedua `X-Cache: HIT` (diambil dari simpanan).
 
-Data berubah tetapi tile masih lama? Tunggu paling lama 1 jam, karena itu umur simpannya. Browser juga menyimpan tile 1 jam.
+Data berubah tetapi tile masih lama? Tunggu paling lama 2 jam: Nginx menyimpan tile 1 jam, lalu browser menyimpannya 1 jam lagi.
 
 ---
 
