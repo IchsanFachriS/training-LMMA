@@ -322,3 +322,19 @@ Kode di `backend/tile.py`. Tile di luar peta atau di atas zoom 16 dijawab 404. R
 posisi masih bisa diperkirakan dari gambarnya, karena itu zoom dibatasi. Vector tile tetap membawa koordinat dan atribut.
 
 Cache di server: `deploy/nginx-tile-cache.conf` dan `deploy/nginx-tile-lokasi.conf`, tile disimpan 1 jam.
+
+## Minggu 9 Sesi 2: CI/CD, kunci akses, dan pemantauan
+
+```
+git push ──> GitHub Actions: tes (pytest + PostGIS) ──lulus──> ssh ke server: deploy/update.sh ──> /api/health
+                                   └──gagal──> berhenti, server tetap memakai versi lama
+```
+
+| File | Isi |
+|------|-----|
+| `.github/workflows/ci-cd.yml` | job `tes` dan `deploy`. `deploy` hanya jalan kalau variable `DEPLOY_AKTIF` berisi `ya` |
+| `backend/tests/test_api.py` | 7 tes, jalankan dengan `python -m pytest -v` dari folder backend |
+| `deploy/update.sh` | git pull, pip install, restart, cek. Kembali ke versi lama kalau versi baru tidak menjawab |
+| `deploy/sudoers-webgis` | izin restart dan `pg_dump` tanpa password, untuk GitHub Actions dan cron |
+| `backend/kunci.py` | POST, PUT, DELETE wajib membawa header `X-API-Key` yang sama dengan `API_KEY` di `.env` |
+| `GET /api/health` | 200 kalau aplikasi dan database hidup, 503 kalau database tidak bisa dihubungi |
