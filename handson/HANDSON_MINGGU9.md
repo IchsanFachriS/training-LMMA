@@ -144,8 +144,8 @@ python -m pytest -v
 
 **Cek:** `7 passed`.
 
-Coba buat gagal: di `backend/main.py`, ubah `radius_m: int = Query(gt=0, le=50000)` menjadi `radius_m: int`. Jalankan tes
-lagi: satu tes `FAILED`. Kembalikan, lalu pastikan `7 passed` lagi.
+Coba buat gagal: di `backend/tile.py`, ubah `HTTPException(404, "Tile tidak ada")` menjadi `HTTPException(400, "Tile tidak ada")`.
+Jalankan tes lagi: satu tes `FAILED` dengan pesan `assert 400 == 404`. Kembalikan, lalu pastikan `7 passed` lagi.
 
 ### 9. Siapkan repo milikmu
 
@@ -256,7 +256,7 @@ padahal kamu tidak login ke server.
 
 ### 14. Coba kirim kode yang rusak
 
-Ubah lagi `radius_m` seperti di langkah 8, lalu commit dan push.
+Ubah lagi `404` menjadi `400` di `backend/tile.py` seperti di langkah 8, lalu commit dan push.
 
 **Cek:** job `tes` merah, job `deploy` dilewati, dan situsmu tetap jalan dengan versi lama. Batalkan perubahan itu:
 
